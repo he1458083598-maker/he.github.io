@@ -3,785 +3,1124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="format-detection" content="telephone=no" />
-  <title>每日商店</title>
+  <title>每日商店 · 无畏契约</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg-main: #0b1017;
-      --bg-card: #131c27;
-      --bg-elevated: #1a2634;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #ff4655;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      background-color: #0B1218;
+      color: #ECE8E1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overscroll-behavior: none;
     }
 
-    .app {
+    .app-shell {
       max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
       min-height: 100dvh;
-      padding: 12px 12px calc(78px + env(safe-area-inset-bottom));
+      margin: 0 auto;
+      background: linear-gradient(180deg, #131F2A 0%, #0F1923 45%, #0B1218 100%);
       position: relative;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 4px 14px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #ff4655, #d62f3e);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 16px; flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(255, 70, 85, 0.35);
-    }
-    .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
-
-    .agent-switch {
-      display: flex; background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px; padding: 3px; flex-shrink: 0;
-    }
-    .agent-btn {
-      border: none; background: transparent; color: var(--text-muted);
-      font-size: 11px; font-weight: 600; padding: 5px 10px;
-      border-radius: 999px; cursor: pointer; white-space: nowrap;
-    }
-    .agent-btn.active { background: var(--accent); color: #fff; }
-
-    .info-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
-    }
-    .info-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
-    .info-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .rate-val { font-size: 15px; font-weight: 800; color: #f5a623; text-align: right; }
-
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .shop-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 10px; margin-bottom: 14px;
-    }
-
-    .skin-card {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 14px; padding: 10px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; position: relative; overflow: hidden;
-    }
-    .skin-card:active { transform: scale(0.97); }
-    .skin-card::before {
-      content: ""; position: absolute; inset: 0;
-      background: radial-gradient(circle at 80% 0%, var(--card-glow, transparent), transparent 65%);
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
+      z-index: 70;
     }
 
-    .skin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .tier-badge {
-      font-size: 10px; font-weight: 700; padding: 2px 7px;
-      border-radius: 999px; background: rgba(255,255,255,0.08);
-      border: 1px solid currentColor;
-    }
-    .weapon-type { font-size: 10px; color: var(--text-muted); }
+    /* Custom Scrollbar hide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .skin-img-wrap {
-      height: 76px; display: flex; align-items: center; justify-content: center;
-      margin: 4px 0 8px; background: rgba(7, 11, 16, 0.55);
-      border-radius: 10px; padding: 6px;
-    }
-    .skin-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
-
-    .skin-name {
-      font-size: 12px; font-weight: 700; line-height: 1.3;
-      margin-bottom: 4px; min-height: 31px;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .skin-price-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #f5b942; }
-    .discount-tag { background: rgba(255,70,85,0.16); color: #ff6b78; padding: 1px 6px; border-radius: 6px; font-size: 11px; }
-
-    .btn-primary {
-      width: 100%; border: none; border-radius: 12px; padding: 13px;
-      font-size: 14px; font-weight: 700; color: #fff;
-      background: linear-gradient(135deg, #ff4655, #e03443); cursor: pointer;
-    }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-secondary {
-      width: 100%; border: 1px solid var(--border-subtle); border-radius: 12px;
-      padding: 12px; font-size: 13px; font-weight: 700;
-      color: var(--text-main); background: var(--bg-elevated); cursor: pointer;
-    }
-
-    /* 夜市卡背：低调深蓝战术风（非全金） */
-    .nm-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 10px; margin-bottom: 14px; perspective: 1000px;
-    }
+    /* Night Market 3D Flip Card */
+    .nm-scene { perspective: 900px; }
     .nm-card {
-      height: 158px; position: relative; transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer;
+      position: relative;
+      width: 100%;
+      height: 172px;
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
     }
     .nm-card.flipped { transform: rotateY(180deg); }
     .nm-face {
-      position: absolute; inset: 0;
-      backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      border-radius: 14px; overflow: hidden;
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      overflow: hidden;
     }
-    .nm-back {
-      background: linear-gradient(155deg, #16202e 0%, #0f1722 65%, #0c121b 100%);
-      border: 1px solid rgba(90, 159, 226, 0.3);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    .nm-card-front {
+      background: linear-gradient(145deg, #1E2E3E 0%, #101A24 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.35);
     }
-    .nm-back::after {
-      content: ""; position: absolute; inset: 6px; border-radius: 10px;
-      border: 1px dashed rgba(148, 163, 184, 0.16); pointer-events: none;
-    }
-    .nm-q-circle {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(90, 159, 226, 0.12); border: 1px solid rgba(90, 159, 226, 0.45);
-      color: #7cc0ff; display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800;
-    }
-    .nm-back-tip { font-size: 11px; color: var(--text-muted); }
-    .nm-front {
-      transform: rotateY(180deg); background: var(--bg-card);
-      border: 1px solid var(--border-subtle); padding: 10px;
-      display: flex; flex-direction: column; justify-content: space-between;
+    .nm-card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #1A2634 0%, #0F1923 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 8px; text-align: center; }
-    .stat-num { font-size: 16px; font-weight: 800; color: #fff; }
-    .stat-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    /* Hero Card Glow */
+    .hero-glow {
+      border-color: rgba(245, 166, 35, 0.85) !important;
+      box-shadow: 0 0 22px rgba(245, 166, 35, 0.35), inset 0 0 18px rgba(245, 166, 35, 0.12);
+    }
 
-    .search-input {
-      width: 100%; background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 12px; padding: 10px 12px; color: var(--text-main);
-      font-size: 13px; margin-bottom: 10px; outline: none;
+    /* Wish float animation */
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(0.9); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(1.2); opacity: 0; }
     }
-    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--border-subtle); background: var(--bg-card);
-      color: var(--text-muted); font-size: 11px; padding: 6px 11px;
-      border-radius: 999px; white-space: nowrap; cursor: pointer;
+    .float-plus {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      color: #F5A623;
+      font-weight: 900;
+      font-size: 18px;
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+      text-shadow: 0 0 10px rgba(245, 166, 35, 0.7);
     }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .wish-card {
-      background: linear-gradient(160deg, #162130, #101824);
-      border: 1px solid var(--border-subtle); border-radius: 18px;
-      padding: 20px 16px; text-align: center;
+    /* Easter Egg VFX */
+    @keyframes eggFlash {
+      0% { opacity: 0; }
+      20% { opacity: 0.55; }
+      100% { opacity: 0; }
     }
-    .wish-progress-num { font-size: 40px; font-weight: 900; color: #f5b942; margin: 8px 0; }
-    .progress-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #5a9fe2, #f5b942); transition: width 0.25s ease; }
-    .wish-card.maxed { border-color: rgba(245,185,66,0.65); box-shadow: 0 0 28px rgba(245,185,66,0.22); }
+    .egg-flash-active { animation: eggFlash 0.75s ease-out forwards; }
 
-    .bottom-nav {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
-      width: 100%; max-width: 480px; background: rgba(11, 16, 23, 0.96);
-      border-top: 1px solid var(--border-subtle);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+    @keyframes eggPop {
+      0% { transform: scale(0.72) translateY(20px); opacity: 0; }
+      55% { transform: scale(1.06) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
     }
-    .nav-btn {
-      border: none; background: transparent; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; padding: 4px 0; cursor: pointer;
-    }
-    .nav-btn .ico { font-size: 17px; }
-    .nav-btn.active { color: #fff; font-weight: 700; }
+    .egg-banner-pop { animation: eggPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    .modal-mask {
-      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.82);
-      display: none; align-items: center; justify-content: center;
-      padding: 18px; z-index: 100;
+    @keyframes eggSunburstSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.85); }
+      100% { transform: translate(-50%, -50%) rotate(360deg) scale(1.1); }
     }
-    .modal-mask.show { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 360px; background: #141e2b;
-      border: 1px solid var(--border-subtle); border-radius: 18px;
-      padding: 18px; position: relative; text-align: center;
+    .egg-sunburst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: repeating-conic-gradient(from 0deg, var(--egg-accent, #F5A623) 0deg 8deg, transparent 8deg 24deg);
+      opacity: 0.24;
+      filter: blur(2px);
+      animation: eggSunburstSpin 12s linear infinite;
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 68%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 68%);
     }
-    .modal-close {
-      position: absolute; right: 12px; top: 10px; border: none;
-      background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer;
+
+    @keyframes eggShockwave {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; border-width: 10px; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; border-width: 1px; }
     }
-    .modal-img {
-      height: 120px; background: rgba(0,0,0,0.35); border-radius: 12px;
-      display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 10px;
+    .egg-shockwave {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 6px solid var(--egg-accent, #F5A623);
+      pointer-events: none;
+      animation: eggShockwave 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .modal-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .egg-box { border-color: rgba(245,185,66,0.65); box-shadow: 0 0 36px rgba(245,185,66,0.3); }
-    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 95; }
+    .egg-shockwave-2 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid #FFFFFF;
+      pointer-events: none;
+      animation: eggShockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+      opacity: 0;
+    }
+
+    @keyframes eggCardShimmer {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(220%) skewX(-22deg); }
+    }
+    .egg-card-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: eggCardShimmer 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes eggIconBounce {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.18) translateY(-6px); }
+    }
+    .egg-icon-bounce { display: inline-block; animation: eggIconBounce 1.6s ease-in-out infinite; }
+
+    @keyframes eggScreenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 4px); }
+      30% { transform: translate(6px, -4px); }
+      45% { transform: translate(-4px, -3px); }
+      60% { transform: translate(4px, 3px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    .egg-shake-active { animation: eggScreenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
   </style>
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
+  <div id="egg-flash-overlay" class="fixed inset-0 z-[60] pointer-events-none opacity-0"></div>
 
-  <div class="app" id="appRoot">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo">V</div>
+  <!-- Easter Egg Dramatic Modal -->
+  <div id="egg-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-hidden" onclick="closeEggModal()">
+    <div id="egg-sunburst" class="egg-sunburst"></div>
+    <div id="egg-shockwave" class="egg-shockwave hidden"></div>
+    <div id="egg-shockwave-2" class="egg-shockwave-2 hidden"></div>
+    <div id="egg-modal-card" class="egg-banner-pop egg-card-shimmer w-full max-w-[340px] rounded-3xl p-6 text-center relative overflow-hidden border-2 shadow-2xl z-10" onclick="event.stopPropagation()">
+      <div id="egg-modal-badge" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-black tracking-widest mb-3 relative z-10">★ 隐藏彩蛋 ★</div>
+      <div class="relative z-10 my-1">
+        <div id="egg-modal-icon" class="text-5xl egg-icon-bounce">⚡</div>
+      </div>
+      <h3 id="egg-modal-title" class="text-2xl font-black text-white tracking-wider mt-2 relative z-10">神罚降临</h3>
+      <p id="egg-modal-desc" class="text-xs text-slate-200 mt-2 leading-relaxed relative z-10">隐藏彩蛋已触发！</p>
+      <button onclick="closeEggModal()" id="egg-modal-btn" class="mt-5 w-full py-3 rounded-xl font-black text-xs text-[#0F1923] shadow-lg active:scale-95 transition relative z-10 tracking-wide">
+        太帅了，继续玩
+      </button>
+    </div>
+  </div>
+
+  <!-- Skin Detail Modal -->
+  <div id="skin-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3" onclick="closeSkinModal()">
+    <div class="w-full max-w-[420px] rounded-3xl bg-[#152230] border border-white/15 p-5 shadow-2xl relative" onclick="event.stopPropagation()">
+      <button onclick="closeSkinModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-white/10 text-white text-sm flex items-center justify-center">✕</button>
+      <div class="flex items-center gap-2 mb-2">
+        <span id="modal-tier" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold">尊爵</span>
+        <span id="modal-cat" class="text-[11px] text-slate-400">狂徒</span>
+      </div>
+      <h3 id="modal-name" class="text-lg font-black text-white pr-8">逆命中队 狂徒</h3>
+      <div class="mt-3 h-40 rounded-2xl bg-[#0C141C] border border-white/10 flex items-center justify-center p-4 overflow-hidden">
+        <img id="modal-img" src="" alt="" class="max-h-full max-w-full object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]" />
+      </div>
+      <div class="mt-4 flex items-center justify-between">
         <div>
-          <div class="brand-title">每日商店</div>
-          <div class="brand-sub">VALORANT · 皮肤模拟</div>
+          <div id="modal-old-price" class="text-[11px] text-slate-400 line-through hidden"></div>
+          <div class="text-xl font-black text-[#F5A623]"><span id="modal-price">2175</span> <span class="text-xs font-bold text-slate-300">VP</span></div>
+        </div>
+        <button id="modal-buy-btn" onclick="purchaseCurrentModalSkin()" class="px-5 py-2.5 rounded-xl bg-[#FF4655] hover:bg-[#ff5b68] active:scale-95 transition text-white font-bold text-sm">
+          模拟入库
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[75] px-4 py-2 rounded-full bg-[#1C2C3B]/95 border border-white/15 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#0F1923]/92 backdrop-blur-md border-b border-white/10 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#FF4655] flex items-center justify-center font-black text-white text-sm shrink-0 shadow">V</div>
+        <div class="min-w-0">
+          <div class="text-sm font-black tracking-wide text-white leading-tight truncate">每日商店</div>
+          <div class="text-[10px] text-slate-400 leading-tight truncate">VALORANT · 皮肤模拟</div>
         </div>
       </div>
-      <div class="agent-switch">
-        <button class="agent-btn active" id="btnAgentCwt" onclick="setAgent('cwt')">特工 岑婉婷</button>
-        <button class="agent-btn" id="btnAgentOther" onclick="setAgent('other')">其他特工</button>
+      <div class="flex items-center bg-[#182735] p-0.5 rounded-full border border-white/10 shrink-0">
+        <button id="role-cwt" onclick="setAgentRole('cwt')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">特工 岑婉婷</button>
+        <button id="role-other" onclick="setAgentRole('other')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap">其他特工</button>
       </div>
     </header>
 
-    <section class="view active" id="view-shop">
-      <div class="info-bar">
-        <div>
-          <div class="info-label">距离下次刷新</div>
-          <div class="info-val" id="countdown">--:--:--</div>
+    <!-- Main Content -->
+    <main class="px-3.5 pt-3.5 pb-4">
+      <!-- Tab 1: Daily Shop -->
+      <section id="tab-daily" class="space-y-3.5">
+        <div class="flex items-center justify-between bg-[#152230] border border-white/10 rounded-2xl px-3.5 py-2.5">
+          <div>
+            <div class="text-[11px] text-slate-400">距离下次刷新</div>
+            <div id="countdown-timer" class="text-base font-black text-white tracking-wider tabular-nums">00:00:00</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">当前逆命AK爆率</div>
+            <div id="daily-rate-label" class="text-xs font-bold text-[#F5A623]">3.5%</div>
+          </div>
         </div>
-        <div>
-          <div class="info-label" style="text-align:right">当前逆命AK爆率</div>
-          <div class="rate-val" id="shopRateText">3.5%</div>
+
+        <div id="daily-grid" class="grid grid-cols-2 gap-2.5"></div>
+
+        <button onclick="refreshDailyShop()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FF4655] to-[#E63946] text-white font-black text-sm tracking-wide shadow-lg shadow-[#FF4655]/25 active:scale-[0.98] transition">
+          刷新明日商店
+        </button>
+      </section>
+
+      <!-- Tab 2: Night Market -->
+      <section id="tab-night" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between bg-[#152230] border border-white/10 rounded-2xl px-3.5 py-2.5">
+          <div>
+            <div class="text-sm font-black text-white">夜市翻牌模拟器</div>
+            <div class="text-[11px] text-slate-400">6 张神秘卡牌 · -10% ~ -49% 随机折扣</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">夜市逆命AK</div>
+            <div id="nm-rate-label" class="text-xs font-bold text-[#F5A623]">6.0%</div>
+          </div>
         </div>
-      </div>
-      <div class="shop-grid" id="shopGrid"></div>
-      <button class="btn-primary" onclick="refreshDailyShop(true)">刷新明日商店</button>
-    </section>
 
-    <section class="view" id="view-nm">
-      <div class="info-bar">
-        <div>
-          <div class="info-label">夜市翻牌模拟器</div>
-          <div style="font-size:12px;color:#cbd5e1;">6 张神秘卡牌 · -10% ~ -49% 随机折扣</div>
+        <div id="night-grid" class="grid grid-cols-2 gap-2.5"></div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="flipAllNightMarket()" class="py-3 rounded-2xl bg-[#1D2F42] border border-white/15 text-white font-bold text-xs active:scale-[0.98] transition">
+            全部翻开
+          </button>
+          <button onclick="resetNightMarket()" class="py-3 rounded-2xl bg-gradient-to-r from-[#F5A623] to-[#FF7B54] text-[#0F1923] font-black text-xs active:scale-[0.98] transition shadow-lg shadow-[#F5A623]/20">
+            重开新一轮夜市
+          </button>
         </div>
-        <div>
-          <div class="info-label" style="text-align:right">夜市逆命AK</div>
-          <div class="rate-val" id="nmRateText">6.0%</div>
+      </section>
+
+      <!-- Tab 3: Skin Vault -->
+      <section id="tab-vault" class="hidden space-y-3">
+        <!-- Stats Bar -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-[#152230] border border-white/10 rounded-2xl p-2.5 text-center">
+            <div id="stat-refresh" class="text-base font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400">累计刷新</div>
+          </div>
+          <div class="bg-[#152230] border border-white/10 rounded-2xl p-2.5 text-center">
+            <div id="stat-owned" class="text-base font-black text-[#38BDF8]">0</div>
+            <div class="text-[10px] text-slate-400">已入库</div>
+          </div>
+          <div class="bg-[#152230] border border-white/10 rounded-2xl p-2.5 text-center">
+            <div id="stat-vp" class="text-base font-black text-[#F5A623]">0</div>
+            <div class="text-[10px] text-slate-400">模拟已花VP</div>
+          </div>
         </div>
-      </div>
-      <div class="nm-grid" id="nmGrid"></div>
-      <div class="btn-row">
-        <button class="btn-secondary" onclick="flipAllNmCards()">全部翻开</button>
-        <button class="btn-primary" onclick="resetNightMarket(true)">重开新一轮夜市</button>
-      </div>
-    </section>
 
-    <section class="view" id="view-vault">
-      <div class="stats-bar">
-        <div class="stat-box"><div class="stat-num" id="statRefresh">0</div><div class="stat-lbl">累计刷新</div></div>
-        <div class="stat-box"><div class="stat-num" id="statOwned">0</div><div class="stat-lbl">已入库</div></div>
-        <div class="stat-box"><div class="stat-num" id="statSpent">0</div><div class="stat-lbl">模拟消耗 VP</div></div>
-      </div>
-      <input class="search-input" id="vaultSearch" placeholder="搜索皮肤名称或武器（如：逆命、狂徒、神罚）" oninput="renderVault()" />
-      <div class="filter-row" id="vaultFilters"></div>
-      <div class="shop-grid" id="vaultGrid"></div>
-      <button class="btn-secondary" style="margin-top:8px" onclick="resetStats()">重置已入库与战绩</button>
-    </section>
-
-    <section class="view" id="view-wish">
-      <div class="wish-card" id="wishCard">
-        <div style="font-size:13px;color:var(--text-muted)">欧气许愿池（满 100 次）</div>
-        <div class="wish-progress-num"><span id="wishCount">0</span>%</div>
-        <div style="font-size:12px;color:#cbd5e1;" id="wishHint">每次祈愿 +1%，微幅提升逆命中队爆率</div>
-        <div class="progress-track"><div class="progress-fill" id="wishFill"></div></div>
-        <div class="btn-row">
-          <button class="btn-secondary" onclick="resetWish()">重置进度</button>
-          <button class="btn-primary" onclick="addWish()">积攒欧气 +1%</button>
+        <!-- Search & Reset -->
+        <div class="flex gap-2">
+          <input id="vault-search" type="text" oninput="renderVault()" placeholder="搜索皮肤名称（如：逆命、神罚、掠影）" class="flex-1 bg-[#152230] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4655]" />
+          <button onclick="resetStats()" class="px-3 py-2 rounded-xl bg-[#1D2F42] border border-white/10 text-[11px] text-slate-300 font-semibold shrink-0">重置</button>
         </div>
-      </div>
-    </section>
-  </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="shop" onclick="switchTab('shop')"><span class="ico">🛒</span><span>每日商店</span></button>
-    <button class="nav-btn" data-tab="nm" onclick="switchTab('nm')"><span class="ico">🃏</span><span>夜市翻牌</span></button>
-    <button class="nav-btn" data-tab="vault" onclick="switchTab('vault')"><span class="ico">📦</span><span>皮肤库</span></button>
-    <button class="nav-btn" data-tab="wish" onclick="switchTab('wish')"><span class="ico">✨</span><span>许愿池</span></button>
-  </nav>
+        <!-- Category Chips -->
+        <div id="vault-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button data-cat="all" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">全部</button>
+          <button data-cat="owned" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">已入库</button>
+          <button data-cat="vandal" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">狂徒</button>
+          <button data-cat="phantom" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">幻影</button>
+          <button data-cat="operator" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">冥驹</button>
+          <button data-cat="sheriff" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">正义</button>
+          <button data-cat="ghost" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">鬼魅</button>
+          <button data-cat="melee" class="vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">近战</button>
+        </div>
 
-  <div class="modal-mask" id="skinModal" onclick="closeModalOnBg(event, 'skinModal')">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeModal('skinModal')">×</button>
-      <div style="font-size:11px;color:var(--text-muted)" id="modalTierWeapon"></div>
-      <div style="font-size:16px;font-weight:800;margin-top:4px" id="modalName"></div>
-      <div class="modal-img"><img id="modalImg" src="" alt="" /></div>
-      <div style="font-size:16px;font-weight:800;color:#f5b942;margin-bottom:14px" id="modalPrice"></div>
-      <button class="btn-primary" id="modalBuyBtn" onclick="buyModalSkin()">模拟入库</button>
-    </div>
-  </div>
+        <div class="text-[11px] text-slate-400 px-1 flex justify-between">
+          <span id="vault-count">共 0 款皮肤</span>
+          <span id="vault-source" class="text-emerald-400">离线兜底已就绪</span>
+        </div>
 
-  <div class="modal-mask" id="eggModal" onclick="closeModalOnBg(event, 'eggModal')">
-    <div class="modal-box egg-box">
-      <button class="modal-close" onclick="closeModal('eggModal')">×</button>
-      <div style="font-size:34px;margin-bottom:6px" id="eggIcon">🎉</div>
-      <div style="font-size:18px;font-weight:900;color:#f5b942;margin-bottom:8px" id="eggTitle">彩蛋触发</div>
-      <div style="font-size:13px;color:#e2e8f0;line-height:1.5;margin-bottom:16px" id="eggDesc"></div>
-      <button class="btn-primary" onclick="closeModal('eggModal')">收下欧气</button>
-    </div>
+        <div id="vault-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- Tab 4: Wish Pool -->
+      <section id="tab-wish" class="hidden space-y-4">
+        <div id="wish-card" class="relative overflow-hidden bg-gradient-to-b from-[#1A2938] to-[#111B24] border border-white/15 rounded-3xl p-5 text-center shadow-xl">
+          <div class="text-xs font-bold text-[#F5A623] tracking-widest">欧气许愿池</div>
+          <h2 class="text-xl font-black text-white mt-1">逆命中队 · 狂徒</h2>
+          <div class="my-4 h-36 rounded-2xl bg-[#0B1218] border border-white/10 flex items-center justify-center p-3">
+            <img id="wish-hero-img" src="" alt="逆命中队 狂徒" class="max-h-full max-w-full object-contain drop-shadow-[0_8px_20px_rgba(245,166,35,0.28)]" />
+          </div>
+
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400">当前许愿进度</span>
+            <span id="wish-text" class="font-black text-[#F5A623]">0 / 100 (0%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/40 overflow-hidden border border-white/10">
+            <div id="wish-bar" class="h-full bg-gradient-to-r from-[#FF4655] via-[#F5A623] to-[#FFE082] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <button onclick="tapWish(event)" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#F5A623] to-[#FF9F1C] text-[#0F1923] font-black text-sm shadow-lg shadow-[#F5A623]/25 active:scale-95 transition">
+            点击许愿 (+1%)
+          </button>
+          <button onclick="resetWish()" class="mt-2.5 text-[11px] text-slate-400 underline">重置进度</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0F1923]/95 backdrop-blur-md border-t border-white/10 grid grid-cols-4 px-2 pt-2" style="padding-bottom: calc(8px + env(safe-area-inset-bottom));">
+      <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base">🛒</span><span>每日商店</span>
+      </button>
+      <button onclick="switchTab('night')" data-tab="night" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base">🃏</span><span>夜市翻牌</span>
+      </button>
+      <button onclick="switchTab('vault')" data-tab="vault" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base">📦</span><span>皮肤库</span>
+      </button>
+      <button onclick="switchTab('wish')" data-tab="wish" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base">✨</span><span>许愿池</span>
+      </button>
+    </nav>
   </div>
 
   <script>
-    function safeGet(k, def) {
-      try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; }
-    }
-    function safeSet(k, v) {
-      try { localStorage.setItem(k, v); } catch (e) {}
-    }
-    function safeDel(k) {
-      try { localStorage.removeItem(k); } catch (e) {}
+    const FALLBACK_IMG = 'https://placehold.co/400x160/131F2A/ECE8E1?text=VALORANT';
+    const HERO_NAME = '逆命中队 狂徒';
+
+    // Generate clean offline SVG weapon card image (never shows garbled Chinese boxes)
+    function makeWeaponSvgDataUri(catKey, accentColor = '#ECE8E1', isHero = false) {
+      const shapes = {
+        vandal: '<path d="M22 66h12l8-10h54l8-8h16l10 8h28v10h-24l-14 6h-22l-6 22H78l6-22H62l-8 14H38l6-14H22z" fill="currentColor" opacity="0.92"/><rect x="116" y="66" width="22" height="4" rx="2" fill="currentColor" opacity="0.7"/>',
+        phantom: '<path d="M20 66h14l8-8h58l6-6h20l8 6h30v8h-28l-10 6h-24l-6 20H82l6-20H60l-8 12H36l6-12H20z" fill="currentColor" opacity="0.92"/><rect x="150" y="56" width="16" height="6" rx="2" fill="currentColor" opacity="0.75"/>',
+        operator: '<path d="M14 68h18l8-10h64l8-6h48v6h-26l-8 8h-30l-6 18H74l6-18H56l-8 12H34l6-12H14z" fill="currentColor" opacity="0.92"/><rect x="82" y="42" width="38" height="8" rx="3" fill="currentColor" opacity="0.8"/>',
+        sheriff: '<path d="M52 54h66v14H92l-6 26H68l8-26H52z" fill="currentColor" opacity="0.92"/><rect x="64" y="46" width="44" height="6" rx="2" fill="currentColor" opacity="0.7"/>',
+        ghost: '<path d="M40 58h86v12H86l-6 22H64l6-22H40z" fill="currentColor" opacity="0.92"/><rect x="126" y="59" width="24" height="6" rx="2" fill="currentColor" opacity="0.75"/>',
+        melee: '<path d="M44 88l26-26 42-22 10 4-36 32-24 24z" fill="currentColor" opacity="0.92"/><circle cx="48" cy="86" r="6" fill="currentColor" opacity="0.8"/>'
+      };
+      const body = shapes[catKey] || shapes.vandal;
+      const bg = isHero ? '#231B0E' : '#13202D';
+      const stroke = isHero ? '#F5A623' : '#263849';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="360" height="220"><rect width="180" height="110" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2"/><g style="color:${accentColor}">${body}</g></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
-    const TIERS = {
-      select:    { name: '精选', color: '#5a9fe2', price: 875,  glow: 'rgba(90,159,226,0.22)' },
-      deluxe:    { name: '豪华', color: '#009587', price: 1275, glow: 'rgba(0,149,135,0.22)' },
-      premium:   { name: '尊爵', color: '#f5a623', price: 1775, glow: 'rgba(245,166,35,0.24)' },
-      ultra:     { name: '终极', color: '#fad663', price: 2175, glow: 'rgba(250,214,99,0.24)' },
-      exclusive: { name: '限定', color: '#e040fb', price: 2475, glow: 'rgba(224,64,251,0.22)' }
+    // Core State
+    let agentRole = localStorage.getItem('val_agent_role') || 'cwt';
+    let wishCount = Math.min(100, parseInt(localStorage.getItem('val_wish_count') || '0', 10));
+    let refreshCount = parseInt(localStorage.getItem('val_refresh_count') || '0', 10);
+    let spentVp = parseInt(localStorage.getItem('val_spent_vp') || '0', 10);
+    let ownedSkinIds = new Set(JSON.parse(localStorage.getItem('val_owned_ids') || '[]'));
+
+    let allSkins = [];
+    let heroSkin = {
+      uuid: 'hero-niming-vandal',
+      displayName: HERO_NAME,
+      category: 'vandal',
+      catLabel: '狂徒',
+      tierName: '尊爵',
+      tierColor: '#F5A623',
+      vp: 2175,
+      displayIcon: makeWeaponSvgDataUri('vandal', '#F5A623', true),
+      isHero: true
     };
-    const WEAPON_FILTERS = ['全部', '已入库', '狂徒', '幻影', '冥驹', '正义', '鬼魅', '近战', '其他'];
-    const HERO_ID = 'hero-kuronami-vandal';
-    const FAVORITE_EGG_ID = 'egg-random-favorite';
+    let randomFavSkin = null;
+    let dailyItems = [];
+    let nightItems = [];
+    let nmEasterEgg = null;
+    let nmEggShown = false;
+    let activeVaultCat = 'all';
+    let activeModalSkin = null;
+    let activeModalPrice = 0;
 
-    function makeSvg(name, color) {
-      const safe = String(name || '皮肤').replace(/[<>&"']/g, '').slice(0, 10);
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="100" viewBox="0 0 260 100">' +
-        '<rect width="260" height="100" rx="10" fill="#0d141d"/>' +
-        '<path d="M40 56 L195 56 L210 42 L222 42 L222 50 L205 64 L120 64 L112 78 L96 78 L104 64 L40 64 Z" fill="' + color + '" fill-opacity="0.28" stroke="' + color + '" stroke-opacity="0.65" stroke-width="1.5"/>' +
-        '<text x="130" y="34" fill="#e2e8f0" font-size="13" font-family="sans-serif" font-weight="bold" text-anchor="middle">' + safe + '</text></svg>';
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    // Build 108 Offline Fallback Skins so the vault always has 100+ items
+    function buildFallbackSkins() {
+      const seriesList = [
+        '逆命中队', '掠影', '紫金', '离子', '混沌', '盖亚的复仇', '奇点', '塑水宗',
+        '源能者', '神罚', '堕天遗武', '艾沃莉的梦之翼', 'RGX 11z Pro', '般若假面',
+        '陨落诅咒', '黯夜怪谈', '炽焰', '海洋之星', '全息', '异星霸主', '边陲纪元',
+        '电幻普普', '光之哨兵', '破败王者', '无畏契约GO', '冠军', '天界神兵', '紫阙金琅'
+      ];
+      const weapons = [
+        { key: 'vandal', label: '狂徒', vp: 1775 },
+        { key: 'phantom', label: '幻影', vp: 1775 },
+        { key: 'operator', label: '冥驹', vp: 2175 },
+        { key: 'sheriff', label: '正义', vp: 1775 },
+        { key: 'ghost', label: '鬼魅', vp: 1775 },
+        { key: 'melee', label: '近战', vp: 3550 }
+      ];
+      const tiers = [
+        { name: '精选', color: '#5A9FE2' },
+        { name: '豪华', color: '#009587' },
+        { name: '尊爵', color: '#F5A623' },
+        { name: '终极', color: '#FAD663' }
+      ];
+
+      const list = [heroSkin];
+      let idx = 0;
+      seriesList.forEach((s, si) => {
+        weapons.slice(0, 4).forEach((w, wi) => {
+          const name = `${s} ${w.label}`;
+          if (name === HERO_NAME) return;
+          const t = tiers[(si + wi) % tiers.length];
+          list.push({
+            uuid: `offline-${idx++}`,
+            displayName: name,
+            category: w.key,
+            catLabel: w.label,
+            tierName: t.name,
+            tierColor: t.color,
+            vp: t.name === '终极' ? w.vp + 400 : w.vp,
+            displayIcon: makeWeaponSvgDataUri(w.key, t.color, false),
+            isHero: false
+          });
+        });
+      });
+      return list;
     }
 
-    const BASE_SKINS = [
-      { uuid: HERO_ID, name: '逆命中队 狂徒', weapon: '狂徒', tier: 'ultra', price: 2375, icon: '' },
-      { uuid: 'sk-reaver-vandal', name: '神罚 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-reaver-op', name: '神罚 冥驹', weapon: '冥驹', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-reaver-sheriff', name: '神罚 正义', weapon: '正义', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-reaver-ghost', name: '神罚 鬼魅', weapon: '鬼魅', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-reaver-knife', name: '神罚 匕首', weapon: '近战', tier: 'premium', price: 3550, icon: '' },
-      { uuid: 'sk-reaver-phantom', name: '神罚 幻影', weapon: '幻影', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-prime-vandal', name: '紫阙金琅 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-elder-vandal', name: '至尊龙炎 狂徒', weapon: '狂徒', tier: 'ultra', price: 2475, icon: '' },
-      { uuid: 'sk-chaos-vandal', name: '混沌序曲 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
-      { uuid: 'sk-gaia-vandal', name: '盖亚的复仇 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-oni-phantom', name: '鬼魅 幻影', weapon: '幻影', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-champ-phantom', name: '2022冠军 幻影', weapon: '幻影', tier: 'exclusive', price: 2675, icon: '' },
-      { uuid: 'sk-spec-phantom', name: '781-A协议 幻影', weapon: '幻影', tier: 'ultra', price: 2675, icon: '' },
-      { uuid: 'sk-ion-op', name: '离子 冥驹', weapon: '冥驹', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-neptune-vandal', name: '海洋之星 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-araxys-vandal', name: '奇点 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
-      { uuid: 'sk-sent-vandal', name: '光明哨兵 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
-      { uuid: 'sk-sakura-vandal', name: '樱花 狂徒', weapon: '狂徒', tier: 'deluxe', price: 1275, icon: '' },
-      { uuid: 'sk-smite-knife', name: '雷击 短剑', weapon: '近战', tier: 'select', price: 1750, icon: '' },
-      { uuid: 'sk-rgx-blade', name: 'RGX 11z Pro 直刀', weapon: '近战', tier: 'exclusive', price: 4350, icon: '' },
-      { uuid: 'sk-kuronami-knife', name: '逆命中队 双刃', weapon: '近战', tier: 'exclusive', price: 5350, icon: '' },
-      { uuid: 'sk-sing-sheriff', name: '奇点 正义', weapon: '正义', tier: 'exclusive', price: 2175, icon: '' },
-      { uuid: 'sk-neo-sheriff', name: '西部未来 正义', weapon: '正义', tier: 'exclusive', price: 2175, icon: '' },
-      { uuid: 'sk-sover-ghost', name: '弃王遗思 鬼魅', weapon: '鬼魅', tier: 'premium', price: 1775, icon: '' },
-      { uuid: 'sk-glitch-vandal', name: '电幻普普 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
-      { uuid: 'sk-aval-vandal', name: '雪崩 狂徒', weapon: '狂徒', tier: 'deluxe', price: 1275, icon: '' },
-      { uuid: 'sk-rush-phantom', name: '冲刺 幻影', weapon: '幻影', tier: 'select', price: 875, icon: '' },
-      { uuid: 'sk-prism-op', name: '棱镜 冥驹', weapon: '冥驹', tier: 'deluxe', price: 1275, icon: '' }
-    ];
-
-    let allSkins = BASE_SKINS.slice();
-    let currentAgent = 'cwt';
-    let wishCount = Number(safeGet('val_wish_count', '0')) || 0;
-    let refreshCount = Number(safeGet('val_refresh_count', '0')) || 0;
-    let spentVP = Number(safeGet('val_spent_vp', '0')) || 0;
-    let ownedIds = new Set();
-    try {
-      const arr = JSON.parse(safeGet('val_owned_ids', '[]'));
-      if (Array.isArray(arr)) ownedIds = new Set(arr);
-    } catch (e) {}
-    let eggTriggered = safeGet('val_egg_triggered', '0') === '1';
-    let activeVaultFilter = '全部';
-    let shopItems = [];
-    let nmItems = [];
-    let modalSkin = null;
-
-    function detectWeapon(name) {
-      if (/狂徒|Vandal/i.test(name)) return '狂徒';
-      if (/幻影|Phantom/i.test(name)) return '幻影';
-      if (/冥驹|Operator/i.test(name)) return '冥驹';
-      if (/正义|Sheriff/i.test(name)) return '正义';
-      if (/鬼魅|Ghost/i.test(name)) return '鬼魅';
-      if (/匕首|直刀|双刃|蝴蝶|爪|刃|刀|Melee|Knife/i.test(name)) return '近战';
-      return '其他';
+    function detectCategory(name) {
+      const n = name.toLowerCase();
+      if (n.includes('狂徒') || n.includes('vandal')) return { key: 'vandal', label: '狂徒' };
+      if (n.includes('幻影') || n.includes('phantom')) return { key: 'phantom', label: '幻影' };
+      if (n.includes('冥驹') || n.includes('operator')) return { key: 'operator', label: '冥驹' };
+      if (n.includes('正义') || n.includes('sheriff')) return { key: 'sheriff', label: '正义' };
+      if (n.includes('鬼魅') || n.includes('ghost')) return { key: 'ghost', label: '鬼魅' };
+      if (n.includes('刃') || n.includes('刀') || n.includes('剑') || n.includes('斧') || n.includes('melee') || n.includes('爪')) return { key: 'melee', label: '近战' };
+      return { key: 'other', label: '其他' };
     }
 
-    function assignRichTier(name, idx) {
-      if (/逆命|Kuronami|冠军|Champion|混沌|电幻|奇点|光明哨兵/i.test(name)) return 'exclusive';
-      if (/龙炎|协议|RGX/i.test(name)) return 'ultra';
-      if (/神罚|紫阙|盖亚|鬼魅|离子|海洋|弃王/i.test(name)) return 'premium';
-      const r = idx % 10;
-      if (r < 3) return 'select';
-      if (r < 6) return 'deluxe';
-      if (r < 8) return 'premium';
-      if (r === 8) return 'ultra';
-      return 'exclusive';
+    async function loadOnlineSkins() {
+      try {
+        const res = await fetch('https://valorant-api.com/v1/weapons/skins?language=zh-CN');
+        if (!res.ok) return;
+        const json = await res.json();
+        const rawAll = (json.data || []).filter(s => s.displayIcon && s.displayName && !s.displayName.includes('标准'));
+        if (rawAll.length < 50) return;
+
+        // Capture "从个人最爱中随机选择" as a dedicated Easter Egg instead of polluting normal pool
+        const favRaw = rawAll.find(s => s.displayName.includes('随机选择') || s.displayName.includes('最爱') || s.displayName.toLowerCase().includes('random favorite'));
+        if (favRaw) {
+          randomFavSkin = {
+            uuid: favRaw.uuid,
+            displayName: favRaw.displayName,
+            category: 'other',
+            catLabel: '神秘彩蛋',
+            tierName: '限定',
+            tierColor: '#E040FB',
+            vp: 0,
+            displayIcon: favRaw.displayIcon,
+            isHero: false,
+            isRandomFavEgg: true
+          };
+        }
+
+        const raw = rawAll.filter(s => !s.displayName.includes('随机选择') && !s.displayName.includes('最爱') && !s.displayName.toLowerCase().includes('random favorite'));
+
+        const tierPalette = [
+          { name: '精选', color: '#5A9FE2', vp: 875 },
+          { name: '豪华', color: '#009587', vp: 1275 },
+          { name: '尊爵', color: '#F5A623', vp: 1775 },
+          { name: '终极', color: '#FAD663', vp: 2175 },
+          { name: '限定', color: '#E040FB', vp: 2475 }
+        ];
+
+        const mapped = raw.map(s => {
+          const cat = detectCategory(s.displayName);
+          const isHero = s.displayName.includes('逆命') && (cat.key === 'vandal' || s.displayName.includes('狂徒'));
+          // Deterministic varied rarity by uuid hash so colors are rich instead of all green
+          let hash = 0;
+          for (let i = 0; i < s.uuid.length; i++) hash = ((hash << 5) - hash) + s.uuid.charCodeAt(i);
+          const r = Math.abs(hash) % 100;
+          let tier;
+          if (isHero) {
+            tier = { name: '尊爵', color: '#F5A623', vp: 2175 };
+          } else if (r < 28) {
+            tier = tierPalette[0]; // 精选 蓝
+          } else if (r < 54) {
+            tier = tierPalette[1]; // 豪华 绿
+          } else if (r < 78) {
+            tier = tierPalette[2]; // 尊爵 金
+          } else if (r < 92) {
+            tier = tierPalette[3]; // 终极 黄
+          } else {
+            tier = tierPalette[4]; // 限定 紫粉
+          }
+          const vp = cat.key === 'melee' ? Math.max(2550, tier.vp + 1775) : tier.vp;
+          return {
+            uuid: s.uuid,
+            displayName: s.displayName,
+            category: cat.key,
+            catLabel: cat.label,
+            tierName: tier.name,
+            tierColor: tier.color,
+            vp,
+            displayIcon: s.displayIcon,
+            isHero
+          };
+        });
+
+        const foundHero = mapped.find(s => s.isHero);
+        if (foundHero) {
+          heroSkin = foundHero;
+          document.getElementById('wish-hero-img').src = heroSkin.displayIcon;
+        } else {
+          mapped.unshift(heroSkin);
+        }
+
+        allSkins = mapped;
+        document.getElementById('vault-source').textContent = `已同步 ${allSkins.length} 款官方皮肤`;
+        refreshDailyShop(true);
+        resetNightMarket(true);
+        renderVault();
+      } catch (e) {
+        // Keep offline fallback silently
+      }
     }
 
-    function getSkinImg(skin) {
-      const t = TIERS[skin.tier] || TIERS.deluxe;
-      return skin.icon || makeSvg(skin.name, t.color);
+    // Dynamic Rates
+    function getDailyHeroRate() {
+      if (agentRole !== 'cwt') return 0.008;
+      return 0.035 + (wishCount / 100) * 0.04; // 3.5% ~ 7.5%
+    }
+    function getNmHeroRate() {
+      if (agentRole !== 'cwt') return 0.012;
+      return 0.06 + (wishCount / 100) * 0.05; // 6% ~ 11%
     }
 
-    function handleImgErr(img, name, color) {
-      img.onerror = null;
-      img.src = makeSvg(name, color);
+    function updateRoleUI() {
+      const cwtBtn = document.getElementById('role-cwt');
+      const otherBtn = document.getElementById('role-other');
+      if (agentRole === 'cwt') {
+        cwtBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap bg-[#FF4655] text-white';
+        otherBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap text-slate-300';
+      } else {
+        otherBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap bg-[#38BDF8] text-[#0F1923]';
+        cwtBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap text-slate-300';
+      }
+      document.getElementById('daily-rate-label').textContent = `${(getDailyHeroRate() * 100).toFixed(1)}%`;
+      document.getElementById('nm-rate-label').textContent = `${(getNmHeroRate() * 100).toFixed(1)}%`;
     }
 
-    function getShopHeroRate() { return currentAgent === 'cwt' ? 0.035 + (wishCount / 100) * 0.04 : 0.01; }
-    function getNmHeroRate() { return currentAgent === 'cwt' ? 0.06 + (wishCount / 100) * 0.05 : 0.015; }
-    function updateRateUI() {
-      document.getElementById('shopRateText').textContent = (getShopHeroRate() * 100).toFixed(1) + '%';
-      document.getElementById('nmRateText').textContent = (getNmHeroRate() * 100).toFixed(1) + '%';
+    function setAgentRole(role) {
+      agentRole = role;
+      localStorage.setItem('val_agent_role', role);
+      updateRoleUI();
+      showToast(role === 'cwt' ? '已切换为：特工 岑婉婷' : '已切换为：其他特工');
     }
 
-    function setAgent(a) {
-      currentAgent = a;
-      document.getElementById('btnAgentCwt').classList.toggle('active', a === 'cwt');
-      document.getElementById('btnAgentOther').classList.toggle('active', a === 'other');
-      updateRateUI();
-    }
+    // Daily Shop
+    function refreshDailyShop(silent = false) {
+      const pool = allSkins.filter(s => !s.isHero);
+      const selected = [];
+      const hasEggBefore = localStorage.getItem('val_easter_egg_triggered') === '1';
+      const allVandalRate = hasEggBefore ? 0.025 : 0.20;
+      const favEggRate = hasEggBefore ? 0.03 : 0.16;
+      let hitAllVandalEgg = false;
+      let hitRandomFavEgg = false;
 
-    function switchTab(tab) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('view-' + tab).classList.add('active');
-      document.querySelector('.nav-btn[data-tab="' + tab + '"]').classList.add('active');
-      if (tab === 'vault') renderVault();
-    }
+      if (!silent && Math.random() < allVandalRate) {
+        const vandalPool = allSkins.filter(s => s.category === 'vandal');
+        if (vandalPool.length >= 4) {
+          hitAllVandalEgg = true;
+          const used = new Set();
+          while (selected.length < 4 && used.size < vandalPool.length) {
+            const idx = Math.floor(Math.random() * vandalPool.length);
+            if (!used.has(idx)) { used.add(idx); selected.push(vandalPool[idx]); }
+          }
+        }
+      }
 
-    function refreshDailyShop(isManual) {
-      if (isManual) {
+      if (!hitAllVandalEgg) {
+        if (!silent && randomFavSkin && Math.random() < favEggRate) {
+          hitRandomFavEgg = true;
+          selected.push(randomFavSkin);
+        }
+        const hitHero = Math.random() < getDailyHeroRate();
+        if (hitHero) selected.push(heroSkin);
+        const used = new Set();
+        while (selected.length < 4 && used.size < pool.length) {
+          const idx = Math.floor(Math.random() * pool.length);
+          if (!used.has(idx)) { used.add(idx); selected.push(pool[idx]); }
+        }
+      }
+
+      dailyItems = selected;
+      if (!silent) {
         refreshCount++;
-        safeSet('val_refresh_count', String(refreshCount));
+        localStorage.setItem('val_refresh_count', String(refreshCount));
         updateStatsUI();
       }
-      const pool = allSkins.filter(s => s.uuid !== FAVORITE_EGG_ID);
-      const hero = allSkins.find(s => /逆命中队.*狂徒/.test(s.name)) || BASE_SKINS[0];
-      const picks = [];
-      const roll = Math.random();
-      const favRate = eggTriggered ? 0.015 : 0.08;
-      const vandalRate = eggTriggered ? 0.025 : 0.2;
-
-      if (isManual && roll < favRate) {
-        picks.push({ uuid: FAVORITE_EGG_ID, name: '从个人最爱中随机选择', weapon: '彩蛋', tier: 'exclusive', price: 0, icon: '' });
-        triggerEgg('🎲', '天命随机局', '触发隐藏神秘条目【从个人最爱中随机选择】！');
-      } else if (isManual && roll < favRate + vandalRate) {
-        pool.filter(s => s.weapon === '狂徒').sort(() => Math.random() - 0.5).slice(0, 4).forEach(s => picks.push(s));
-        triggerEgg('🔥', '四把狂徒局！', '今日商店 4 格清一色全是狂徒！');
-      }
-
-      if (picks.length < 4 && Math.random() < getShopHeroRate() && !picks.some(p => p.uuid === hero.uuid)) {
-        picks.push(hero);
-        if (isManual) triggerEgg('✨', '逆命中队 狂徒', '金光闪耀！逆命中队 狂徒出现在今天的商店里了！');
-      }
-
-      pool.slice().sort(() => Math.random() - 0.5).forEach(s => {
-        if (picks.length < 4 && !picks.some(p => p.uuid === s.uuid)) picks.push(s);
-      });
-      shopItems = picks.slice(0, 4);
       renderDailyShop();
+
+      if (hitAllVandalEgg) {
+        showEasterEggModal('all_vandal', '🔥', '四把狂徒局', '每日商店 4 个格子清一色全是狂徒！', '#FF4655');
+      } else if (hitRandomFavEgg) {
+        showEasterEggModal('random_fav', '🎲', '天命随机局', '隐藏彩蛋！商店刷出了「从个人最爱中随机选择」，你这把注定天命所归！', '#E040FB');
+      } else if (!silent && dailyItems.some(s => s.isHero)) {
+        triggerConfetti('#F5A623', 0.5);
+        showToast('金光！每日商店刷出「逆命中队 狂徒」');
+      }
     }
 
     function renderDailyShop() {
-      document.getElementById('shopGrid').innerHTML = shopItems.map(s => {
-        const t = TIERS[s.tier] || TIERS.deluxe;
-        return '<div class="skin-card" style="border-color:' + t.color + '66;--card-glow:' + t.glow + '" onclick="openSkinModal(\'' + s.uuid + '\',' + s.price + ')">' +
-          '<div class="skin-top"><span class="tier-badge" style="color:' + t.color + '">' + t.name + '</span><span class="weapon-type">' + s.weapon + '</span></div>' +
-          '<div class="skin-img-wrap"><img src="' + getSkinImg(s) + '" alt="' + s.name + '" onerror="handleImgErr(this,\'' + s.name.replace(/'/g, '') + '\',\'' + t.color + '\')" /></div>' +
-          '<div class="skin-name">' + s.name + '</div>' +
-          '<div class="skin-price-row"><span>' + (s.price > 0 ? s.price + ' VP' : '神秘彩蛋') + '</span></div></div>';
-      }).join('');
+      const grid = document.getElementById('daily-grid');
+      grid.innerHTML = dailyItems.map((s, i) => `
+        <div onclick="openSkinModalByObj('daily', ${i})" class="rounded-2xl bg-[#152230] border p-3 flex flex-col justify-between min-h-[172px] cursor-pointer active:scale-[0.98] transition ${s.isHero ? 'hero-glow' : ''}" style="${s.isHero ? '' : `border-color:${s.tierColor}44;box-shadow:inset 0 0 18px ${s.tierColor}0D;`}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:${s.tierColor}22;color:${s.tierColor};border:1px solid ${s.tierColor}55;">${s.tierName}</span>
+            <span class="text-[10px] text-slate-400">${s.catLabel || '武器'}</span>
+          </div>
+          <div class="my-2 h-20 flex items-center justify-center">
+            <img src="${s.displayIcon}" onerror="this.src='${FALLBACK_IMG}'" alt="${s.displayName}" class="max-h-full max-w-full object-contain drop-shadow" />
+          </div>
+          <div>
+            <div class="text-xs font-bold text-white truncate">${s.displayName}</div>
+            <div class="mt-0.5 flex items-center justify-between">
+              <span class="text-xs font-black text-[#F5A623]">${s.isRandomFavEgg ? '彩蛋免费' : `${s.vp} VP`}</span>
+              ${ownedSkinIds.has(s.uuid) ? '<span class="text-[10px] text-emerald-400 font-bold">已入库</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function resetNightMarket(isManual) {
-      if (isManual) {
+    // Night Market
+    function resetNightMarket(silent = false) {
+      nmEasterEgg = null;
+      nmEggShown = false;
+      const pool = allSkins.filter(s => !s.isHero);
+      const selected = [];
+
+      const hasEggBefore = localStorage.getItem('val_easter_egg_triggered') === '1';
+      const eggRates = hasEggBefore
+        ? { shenfa: 0.025, allGold: 0.045, megaSale: 0.07 }
+        : { shenfa: 0.15, allGold: 0.26, megaSale: 0.38 };
+
+      const roll = Math.random();
+      if (!silent && roll < eggRates.shenfa) {
+        nmEasterEgg = 'shenfa';
+        const shenfaSkins = allSkins.filter(s => s.displayName.includes('神罚') || s.displayName.includes('Smite'));
+        shenfaSkins.slice(0, 6).forEach(s => selected.push(s));
+        const variants = ['神罚 狂徒', '神罚 幻影', '神罚 冥驹', '神罚 战刃', '神罚 正义', '神罚 标配'];
+        while (selected.length < 6) {
+          const base = shenfaSkins[selected.length % Math.max(1, shenfaSkins.length)] || heroSkin;
+          const vName = variants[selected.length] || `神罚 系列 #${selected.length + 1}`;
+          selected.push({ ...base, uuid: `easter-shenfa-${selected.length}-${Date.now()}`, displayName: vName, tierName: '精选', tierColor: '#5A9FE2', vp: vName.includes('刃') ? 1750 : 875, isHero: false });
+        }
+      } else if (!silent && roll < eggRates.allGold) {
+        nmEasterEgg = 'all_gold';
+        const goldPool = pool.filter(s => s.tierName === '尊爵' || s.tierName === '终极' || s.tierColor === '#F5A623');
+        const target = goldPool.length >= 6 ? goldPool : pool;
+        const used = new Set();
+        while (selected.length < 6 && used.size < target.length) {
+          const idx = Math.floor(Math.random() * target.length);
+          if (!used.has(idx)) { used.add(idx); selected.push(target[idx]); }
+        }
+      } else if (!silent && roll < eggRates.megaSale) {
+        nmEasterEgg = 'mega_sale';
+      }
+
+      if (selected.length < 6) {
+        if (Math.random() < getNmHeroRate()) selected.push(heroSkin);
+        const used = new Set();
+        while (selected.length < 6 && used.size < pool.length) {
+          const idx = Math.floor(Math.random() * pool.length);
+          if (!used.has(idx)) { used.add(idx); selected.push(pool[idx]); }
+        }
+      }
+
+      nightItems = selected.map(s => {
+        const discount = nmEasterEgg === 'mega_sale'
+          ? Math.floor(Math.random() * 10) + 40
+          : Math.floor(Math.random() * 40) + 10;
+        const finalVp = Math.max(100, Math.round(s.vp * (1 - discount / 100)));
+        return { skin: s, discount, finalVp, flipped: false };
+      });
+
+      if (!silent) {
         refreshCount++;
-        safeSet('val_refresh_count', String(refreshCount));
+        localStorage.setItem('val_refresh_count', String(refreshCount));
         updateStatsUI();
       }
-      const pool = allSkins.filter(s => s.uuid !== FAVORITE_EGG_ID);
-      const hero = allSkins.find(s => /逆命中队.*狂徒/.test(s.name)) || BASE_SKINS[0];
-      let picks = [];
-      let eggType = '';
-      const r = Math.random();
-      if (isManual) {
-        if (!eggTriggered) {
-          if (r < 0.15) eggType = 'reaver';
-          else if (r < 0.26) eggType = 'gold';
-          else if (r < 0.38) eggType = 'discount';
-        } else {
-          if (r < 0.025) eggType = 'reaver';
-          else if (r < 0.043) eggType = 'gold';
-          else if (r < 0.068) eggType = 'discount';
-        }
-      }
-
-      if (eggType === 'reaver') {
-        const reavers = pool.filter(s => /神罚|Reaver/i.test(s.name));
-        picks = reavers.slice(0, 6);
-        while (picks.length < 6) {
-          const base = reavers[picks.length % Math.max(1, reavers.length)] || pool[picks.length];
-          picks.push(Object.assign({}, base, { uuid: base.uuid + '-dup-' + picks.length }));
-        }
-        triggerEgg('🟣', '彩蛋：神罚降临', '本轮夜市 6 张卡牌全部为【神罚系列】！');
-      } else if (eggType === 'gold') {
-        picks = pool.filter(s => s.tier === 'ultra' || s.tier === 'exclusive' || s.tier === 'premium').sort(() => Math.random() - 0.5).slice(0, 6);
-        triggerEgg('👑', '彩蛋：全金尊爵局', '本轮夜市 6 张牌全部为高阶品质！');
-      } else {
-        if (Math.random() < getNmHeroRate()) picks.push(hero);
-        pool.slice().sort(() => Math.random() - 0.5).forEach(s => {
-          if (picks.length < 6 && !picks.some(p => p.uuid === s.uuid)) picks.push(s);
-        });
-        if (eggType === 'discount') triggerEgg('💸', '彩蛋：骨折大甩卖', '本轮夜市全部 -40% ~ -49% 史低折扣！');
-      }
-
-      nmItems = picks.slice(0, 6).map(s => {
-        const discount = eggType === 'discount' ? 40 + Math.floor(Math.random() * 10) : 10 + Math.floor(Math.random() * 40);
-        const salePrice = Math.max(400, Math.round((s.price || 1775) * (100 - discount) / 100));
-        return Object.assign({}, s, { discount, salePrice, flipped: false });
-      });
       renderNightMarket();
     }
 
     function renderNightMarket() {
-      document.getElementById('nmGrid').innerHTML = nmItems.map((s, idx) => {
-        const t = TIERS[s.tier] || TIERS.deluxe;
-        return '<div class="nm-card ' + (s.flipped ? 'flipped' : '') + '" id="nm-card-' + idx + '" onclick="onNmCardClick(' + idx + ')">' +
-          '<div class="nm-face nm-back"><div class="nm-q-circle">?</div><div class="nm-back-tip">点击翻开</div></div>' +
-          '<div class="nm-face nm-front" style="border-color:' + t.color + '88">' +
-            '<div class="skin-top" style="margin-bottom:4px"><span class="tier-badge" style="color:' + t.color + '">' + t.name + '</span><span class="discount-tag">-' + s.discount + '%</span></div>' +
-            '<div class="skin-img-wrap" style="height:64px;margin:2px 0 6px"><img src="' + getSkinImg(s) + '" alt="' + s.name + '" onerror="handleImgErr(this,\'' + s.name.replace(/'/g, '') + '\',\'' + t.color + '\')" /></div>' +
-            '<div class="skin-name" style="min-height:28px;font-size:11px">' + s.name + '</div>' +
-            '<div class="skin-price-row"><span>' + s.salePrice + ' VP</span><span style="font-size:10px;color:#64748b;text-decoration:line-through">' + s.price + '</span></div>' +
-          '</div></div>';
-      }).join('');
+      const grid = document.getElementById('night-grid');
+      grid.innerHTML = nightItems.map((item, i) => `
+        <div class="nm-scene">
+          <div class="nm-card ${item.flipped ? 'flipped' : ''}" onclick="handleNmCardClick(${i})">
+            <div class="nm-face nm-card-front" style="border-color:${item.skin.tierColor}99;box-shadow:inset 0 0 28px ${item.skin.tierColor}22, 0 4px 14px rgba(0,0,0,0.4);">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-lg" style="background:${item.skin.tierColor}22;border:1.5px solid ${item.skin.tierColor}99;color:${item.skin.tierColor};">?</div>
+              <div class="text-[11px] font-bold tracking-wider" style="color:${item.skin.tierColor};">点击翻开</div>
+            </div>
+            <div class="nm-face nm-card-back ${item.skin.isHero ? 'hero-glow' : ''}" style="${item.skin.isHero ? '' : `border-color:${item.skin.tierColor}66;box-shadow:inset 0 0 20px ${item.skin.tierColor}18;`}">
+              <div class="flex items-center justify-between">
+                <span class="px-1.5 py-0.5 rounded bg-[#FF4655] text-white text-[10px] font-black">-${item.discount}%</span>
+                <span class="text-[10px] font-bold" style="color:${item.skin.tierColor};">${item.skin.tierName}</span>
+              </div>
+              <div class="my-1.5 h-16 flex items-center justify-center">
+                <img src="${item.skin.displayIcon}" onerror="this.src='${FALLBACK_IMG}'" alt="${item.skin.displayName}" class="max-h-full max-w-full object-contain" />
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-white truncate">${item.skin.displayName}</div>
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-xs font-black text-[#F5A623]">${item.finalVp} VP</span>
+                  <span class="text-[10px] text-slate-400 line-through">${item.skin.vp}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function onNmCardClick(idx) {
-      const item = nmItems[idx];
+    function handleNmCardClick(i) {
+      const item = nightItems[i];
       if (!item.flipped) {
         item.flipped = true;
-        const el = document.getElementById('nm-card-' + idx);
-        if (el) el.classList.add('flipped');
-        if (/逆命中队.*狂徒/.test(item.name)) {
-          triggerEgg('✨', '夜市翻出逆命 AK！', '以 -' + item.discount + '% 的好价（' + item.salePrice + ' VP）刷出了逆命中队 狂徒！');
+        renderNightMarket();
+        if (item.skin.isHero) {
+          triggerConfetti('#F5A623', 0.5);
+          showToast('夜市翻出「逆命中队 狂徒」！');
+        }
+        if (nightItems.every(x => x.flipped) && nmEasterEgg && !nmEggShown) {
+          nmEggShown = true;
+          triggerEasterEggToast();
         }
       } else {
-        openSkinModal(item.uuid, item.salePrice, item);
+        openSkinModalByObj('night', i);
       }
     }
 
-    function flipAllNmCards() {
-      let found = null;
-      nmItems.forEach((item, idx) => {
-        if (!item.flipped) {
-          item.flipped = true;
-          const el = document.getElementById('nm-card-' + idx);
-          if (el) el.classList.add('flipped');
-          if (/逆命中队.*狂徒/.test(item.name)) found = item;
-        }
+    function flipAllNightMarket() {
+      let hasHero = false;
+      nightItems.forEach(item => {
+        if (!item.flipped) { item.flipped = true; if (item.skin.isHero) hasHero = true; }
       });
-      if (found) triggerEgg('✨', '夜市翻出逆命 AK！', '以 -' + found.discount + '% 的好价（' + found.salePrice + ' VP）翻出了逆命中队 狂徒！');
+      renderNightMarket();
+      if (hasHero) { triggerConfetti('#F5A623', 0.5); showToast('夜市翻出「逆命中队 狂徒」！'); }
+      if (nmEasterEgg && !nmEggShown) { nmEggShown = true; triggerEasterEggToast(); }
     }
 
-    function renderVaultFilters() {
-      document.getElementById('vaultFilters').innerHTML = WEAPON_FILTERS.map(f =>
-        '<button class="chip ' + (activeVaultFilter === f ? 'active' : '') + '" onclick="setVaultFilter(\'' + f + '\')">' + f + '</button>'
-      ).join('');
-    }
-    function setVaultFilter(f) { activeVaultFilter = f; renderVaultFilters(); renderVault(); }
-
-    function renderVault() {
-      updateStatsUI();
-      const q = (document.getElementById('vaultSearch').value || '').trim().toLowerCase();
-      const list = allSkins.filter(s => {
-        if (s.uuid === FAVORITE_EGG_ID) return false;
-        if (activeVaultFilter === '已入库' && !ownedIds.has(s.uuid)) return false;
-        if (activeVaultFilter !== '全部' && activeVaultFilter !== '已入库' && s.weapon !== activeVaultFilter) return false;
-        if (q && !(s.name.toLowerCase().includes(q) || s.weapon.toLowerCase().includes(q))) return false;
-        return true;
-      });
-      const grid = document.getElementById('vaultGrid');
-      if (!list.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:30px 0;font-size:13px;">没有找到符合条件的皮肤</div>';
-        return;
+    function triggerEasterEggToast() {
+      if (nmEasterEgg === 'shenfa') {
+        showEasterEggModal('shenfa', '⚡', '神罚降临', '隐藏彩蛋触发！6 张夜市卡牌全部为神罚系列！', '#38BDF8');
+      } else if (nmEasterEgg === 'all_gold') {
+        showEasterEggModal('all_gold', '👑', '全金尊爵局', '欧皇附体！6 张夜市卡牌全部为尊爵 / 终极品质！', '#F5A623');
+      } else if (nmEasterEgg === 'mega_sale') {
+        showEasterEggModal('mega_sale', '💸', '骨折大甩卖', '史低夜市！全场 6 张卡牌折扣均在 -40% ~ -49%！', '#FF4655');
       }
-      grid.innerHTML = list.slice(0, 120).map(s => {
-        const t = TIERS[s.tier] || TIERS.deluxe;
-        const owned = ownedIds.has(s.uuid);
-        return '<div class="skin-card" style="border-color:' + t.color + '55" onclick="openSkinModal(\'' + s.uuid + '\',' + s.price + ')">' +
-          '<div class="skin-top"><span class="tier-badge" style="color:' + t.color + '">' + t.name + '</span><span class="weapon-type">' + (owned ? '✓ 已入库' : s.weapon) + '</span></div>' +
-          '<div class="skin-img-wrap"><img src="' + getSkinImg(s) + '" alt="' + s.name + '" onerror="handleImgErr(this,\'' + s.name.replace(/'/g, '') + '\',\'' + t.color + '\')" /></div>' +
-          '<div class="skin-name">' + s.name + '</div><div class="skin-price-row"><span>' + s.price + ' VP</span></div></div>';
-      }).join('');
     }
 
+    // Dramatic Easter Egg Modal + VFX
+    function showEasterEggModal(type, icon, title, desc, accentColor) {
+      localStorage.setItem('val_easter_egg_triggered', '1');
+      const modal = document.getElementById('egg-modal');
+      modal.style.setProperty('--egg-accent', accentColor);
+
+      document.body.classList.remove('egg-shake-active');
+      void document.body.offsetWidth;
+      document.body.classList.add('egg-shake-active');
+      setTimeout(() => document.body.classList.remove('egg-shake-active'), 500);
+
+      const flash = document.getElementById('egg-flash-overlay');
+      flash.style.background = `radial-gradient(circle at center, ${accentColor}EE 0%, ${accentColor}55 40%, transparent 78%)`;
+      flash.classList.remove('egg-flash-active');
+      void flash.offsetWidth;
+      flash.classList.add('egg-flash-active');
+
+      const shock = document.getElementById('egg-shockwave');
+      const shock2 = document.getElementById('egg-shockwave-2');
+      shock.classList.remove('hidden'); shock2.classList.remove('hidden');
+      shock.style.animation = 'none'; shock2.style.animation = 'none';
+      void shock.offsetWidth;
+      shock.style.animation = ''; shock2.style.animation = '';
+
+      triggerConfetti(accentColor, 0.5);
+      setTimeout(() => triggerConfetti(accentColor, 0.18), 160);
+      setTimeout(() => triggerConfetti(accentColor, 0.82), 300);
+      setTimeout(() => triggerConfetti('#FFFFFF', 0.35), 480);
+      setTimeout(() => triggerConfetti(accentColor, 0.65), 620);
+
+      const card = document.getElementById('egg-modal-card');
+      card.style.background = 'linear-gradient(155deg, #213244 0%, #0F1923 100%)';
+      card.style.borderColor = accentColor;
+      card.style.boxShadow = `0 0 55px ${accentColor}88, inset 0 0 28px ${accentColor}22`;
+
+      const badge = document.getElementById('egg-modal-badge');
+      badge.style.background = `${accentColor}2B`;
+      badge.style.color = accentColor;
+      badge.style.border = `1px solid ${accentColor}AA`;
+
+      const iconEl = document.getElementById('egg-modal-icon');
+      iconEl.textContent = icon;
+      iconEl.style.filter = `drop-shadow(0 0 16px ${accentColor})`;
+
+      document.getElementById('egg-modal-title').textContent = title;
+      document.getElementById('egg-modal-desc').textContent = desc;
+      document.getElementById('egg-modal-btn').style.background = `linear-gradient(90deg, ${accentColor}, #FFFFFF)`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEggModal() {
+      const modal = document.getElementById('egg-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Vault & Stats
     function updateStatsUI() {
-      document.getElementById('statRefresh').textContent = refreshCount;
-      document.getElementById('statOwned').textContent = ownedIds.size;
-      document.getElementById('statSpent').textContent = spentVP;
+      document.getElementById('stat-refresh').textContent = refreshCount;
+      document.getElementById('stat-owned').textContent = ownedSkinIds.size;
+      document.getElementById('stat-vp').textContent = spentVp.toLocaleString();
     }
 
     function resetStats() {
-      ownedIds.clear(); refreshCount = 0; spentVP = 0;
-      safeDel('val_owned_ids'); safeDel('val_refresh_count'); safeDel('val_spent_vp');
+      refreshCount = 0; spentVp = 0; ownedSkinIds = new Set();
+      localStorage.setItem('val_refresh_count', '0');
+      localStorage.setItem('val_spent_vp', '0');
+      localStorage.setItem('val_owned_ids', '[]');
+      updateStatsUI();
+      renderDailyShop();
       renderVault();
+      showToast('战绩与已入库记录已重置');
     }
 
-    function renderWish() {
-      document.getElementById('wishCount').textContent = wishCount;
-      document.getElementById('wishFill').style.width = Math.min(100, wishCount) + '%';
-      document.getElementById('wishCard').classList.toggle('maxed', wishCount >= 100);
-      document.getElementById('wishHint').textContent = wishCount >= 100 ? '欧气已满 100%！当前处于逆命爆率最高加成状态' : '每次祈愿 +1%，微幅提升逆命中队爆率';
-      updateRateUI();
+    function renderVault() {
+      const q = (document.getElementById('vault-search').value || '').trim().toLowerCase();
+      document.querySelectorAll('.vault-chip').forEach(btn => {
+        const isAct = btn.dataset.cat === activeVaultCat;
+        btn.className = `vault-chip px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 ${isAct ? 'bg-[#FF4655] text-white' : 'bg-[#152230] text-slate-300 border border-white/10'}`;
+      });
+
+      const filtered = allSkins.filter(s => {
+        if (activeVaultCat === 'owned' && !ownedSkinIds.has(s.uuid)) return false;
+        if (activeVaultCat !== 'all' && activeVaultCat !== 'owned' && s.category !== activeVaultCat) return false;
+        if (q && !s.displayName.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('vault-count').textContent = `当前显示 ${filtered.length} 款皮肤`;
+      const grid = document.getElementById('vault-grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-2 py-10 text-center text-xs text-slate-400">暂无匹配皮肤</div>';
+        return;
+      }
+      grid.innerHTML = filtered.slice(0, 120).map(s => `
+        <div onclick="openSkinModalByUuid('${s.uuid}')" class="rounded-2xl bg-[#152230] border border-white/10 p-2.5 cursor-pointer active:scale-[0.98] transition ${s.isHero ? 'hero-glow' : ''}">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold" style="color:${s.tierColor};">${s.tierName}</span>
+            ${ownedSkinIds.has(s.uuid) ? '<span class="text-[10px] text-emerald-400 font-bold">✓ 已入库</span>' : `<span class="text-[10px] text-slate-400">${s.catLabel || ''}</span>`}
+          </div>
+          <div class="my-2 h-16 flex items-center justify-center">
+            <img src="${s.displayIcon}" onerror="this.src='${FALLBACK_IMG}'" alt="${s.displayName}" class="max-h-full max-w-full object-contain" />
+          </div>
+          <div class="text-[11px] font-bold text-white truncate">${s.displayName}</div>
+          <div class="text-[11px] font-black text-[#F5A623]">${s.vp} VP</div>
+        </div>
+      `).join('');
     }
-    function addWish() {
-      if (wishCount < 100) {
-        wishCount++; safeSet('val_wish_count', String(wishCount)); renderWish();
-        if (wishCount === 100) launchConfetti(3);
+
+    // Modal
+    function openSkinModalByObj(source, index) {
+      if (source === 'daily') {
+        const s = dailyItems[index];
+        openModal(s, s.vp, null);
+      } else {
+        const item = nightItems[index];
+        openModal(item.skin, item.finalVp, item.skin.vp);
       }
     }
-    function resetWish() { wishCount = 0; safeSet('val_wish_count', '0'); renderWish(); }
-
-    function openSkinModal(uuid, price, overrideObj) {
-      const skin = overrideObj || allSkins.find(s => s.uuid === uuid) || shopItems.find(s => s.uuid === uuid);
-      if (!skin) return;
-      modalSkin = Object.assign({}, skin, { activePrice: price != null ? price : skin.price });
-      const t = TIERS[skin.tier] || TIERS.deluxe;
-      document.getElementById('modalTierWeapon').textContent = t.name + ' · ' + skin.weapon;
-      document.getElementById('modalName').textContent = skin.name;
-      const img = document.getElementById('modalImg');
-      img.src = getSkinImg(skin);
-      img.onerror = function() { handleImgErr(img, skin.name, t.color); };
-      document.getElementById('modalPrice').textContent = modalSkin.activePrice > 0 ? modalSkin.activePrice + ' VP' : '神秘彩蛋';
-      const btn = document.getElementById('modalBuyBtn');
-      if (ownedIds.has(skin.uuid)) { btn.textContent = '已入库'; btn.disabled = true; btn.style.opacity = '0.6'; }
-      else { btn.textContent = '模拟入库'; btn.disabled = false; btn.style.opacity = '1'; }
-      document.getElementById('skinModal').classList.add('show');
+    function openSkinModalByUuid(uuid) {
+      const s = allSkins.find(x => x.uuid === uuid);
+      if (s) openModal(s, s.vp, null);
+    }
+    function openModal(skin, price, oldPrice) {
+      activeModalSkin = skin;
+      activeModalPrice = price;
+      document.getElementById('modal-tier').textContent = skin.tierName;
+      document.getElementById('modal-tier').style.cssText = `background:${skin.tierColor}22;color:${skin.tierColor};border:1px solid ${skin.tierColor}55;`;
+      document.getElementById('modal-cat').textContent = skin.catLabel || '武器';
+      document.getElementById('modal-name').textContent = skin.displayName;
+      document.getElementById('modal-img').src = skin.displayIcon;
+      document.getElementById('modal-price').textContent = price;
+      const oldEl = document.getElementById('modal-old-price');
+      if (oldPrice && oldPrice > price) { oldEl.textContent = `${oldPrice} VP`; oldEl.classList.remove('hidden'); } else { oldEl.classList.add('hidden'); }
+      const btn = document.getElementById('modal-buy-btn');
+      if (ownedSkinIds.has(skin.uuid)) {
+        btn.textContent = '已在仓库';
+        btn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600/80 text-white font-bold text-sm';
+      } else {
+        btn.textContent = '模拟入库';
+        btn.className = 'px-5 py-2.5 rounded-xl bg-[#FF4655] hover:bg-[#ff5b68] active:scale-95 transition text-white font-bold text-sm';
+      }
+      const m = document.getElementById('skin-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSkinModal() {
+      const m = document.getElementById('skin-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function purchaseCurrentModalSkin() {
+      if (!activeModalSkin) return;
+      if (ownedSkinIds.has(activeModalSkin.uuid)) {
+        showToast('该皮肤已在你的仓库中');
+        return;
+      }
+      ownedSkinIds.add(activeModalSkin.uuid);
+      spentVp += activeModalPrice;
+      localStorage.setItem('val_owned_ids', JSON.stringify(Array.from(ownedSkinIds)));
+      localStorage.setItem('val_spent_vp', String(spentVp));
+      updateStatsUI();
+      renderDailyShop();
+      renderVault();
+      openModal(activeModalSkin, activeModalPrice, null);
+      showToast(`已入库：${activeModalSkin.displayName}`);
     }
 
-    function buyModalSkin() {
-      if (!modalSkin || ownedIds.has(modalSkin.uuid)) return;
-      ownedIds.add(modalSkin.uuid);
-      spentVP += Number(modalSkin.activePrice || 0);
-      safeSet('val_owned_ids', JSON.stringify(Array.from(ownedIds)));
-      safeSet('val_spent_vp', String(spentVP));
-      closeModal('skinModal'); updateStatsUI(); launchConfetti(1);
+    // Wish Pool (0 -> 100)
+    function updateWishUI() {
+      document.getElementById('wish-text').textContent = `${wishCount} / 100 (${wishCount}%)`;
+      document.getElementById('wish-bar').style.width = `${wishCount}%`;
+      updateRoleUI();
+    }
+    function tapWish() {
+      if (wishCount >= 100) {
+        triggerConfetti('#F5A623', 0.5);
+        showToast('欧气已满 100%！祝早日刷出逆命AK');
+        return;
+      }
+      wishCount = Math.min(100, wishCount + 1);
+      localStorage.setItem('val_wish_count', String(wishCount));
+      updateWishUI();
+      const card = document.getElementById('wish-card');
+      const plus = document.createElement('div');
+      plus.className = 'float-plus';
+      plus.textContent = '+1%';
+      card.appendChild(plus);
+      setTimeout(() => plus.remove(), 750);
+      if (wishCount === 100) {
+        triggerConfetti('#F5A623', 0.5);
+        showToast('恭喜达成 100% 满欧气！');
+      }
+    }
+    function resetWish() {
+      wishCount = 0;
+      localStorage.setItem('val_wish_count', '0');
+      updateWishUI();
+      showToast('许愿池已重置');
     }
 
-    function triggerEgg(icon, title, desc) {
-      eggTriggered = true; safeSet('val_egg_triggered', '1');
-      document.getElementById('eggIcon').textContent = icon;
-      document.getElementById('eggTitle').textContent = title;
-      document.getElementById('eggDesc').textContent = desc;
-      document.getElementById('eggModal').classList.add('show');
-      launchConfetti(3);
+    // Tabs
+    function switchTab(tab) {
+      ['daily', 'night', 'vault', 'wish'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const act = btn.dataset.tab === tab;
+        btn.className = `nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[11px] font-bold ${act ? 'text-[#FF4655] bg-white/5' : 'text-slate-400'}`;
+      });
     }
-    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
 
+    // Countdown to next 08:00
     function updateCountdown() {
       const now = new Date();
-      const target = new Date(now);
-      target.setHours(8, 0, 0, 0);
-      if (target <= now) target.setDate(target.getDate() + 1);
-      const diff = Math.max(0, Math.floor((target - now) / 1000));
+      const next = new Date(now);
+      next.setHours(8, 0, 0, 0);
+      if (now >= next) next.setDate(next.getDate() + 1);
+      const diff = Math.max(0, Math.floor((next - now) / 1000));
       const h = String(Math.floor(diff / 3600)).padStart(2, '0');
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
       const s = String(diff % 60).padStart(2, '0');
-      document.getElementById('countdown').textContent = h + ':' + m + ':' + s;
+      document.getElementById('countdown-timer').textContent = `${h}:${m}:${s}`;
     }
 
-    function launchConfetti(waves) {
-      try {
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-        const colors = ['#ff4655', '#f5b942', '#5a9fe2', '#00e5c8', '#e040fb', '#ffffff'];
-        let ps = [];
-        for (let w = 0; w < (waves || 2); w++) {
-          const cx = canvas.width * (w === 0 ? 0.5 : 0.2 + Math.random() * 0.6);
-          const cy = canvas.height * 0.35;
-          for (let i = 0; i < 32; i++) {
-            const ang = Math.random() * Math.PI * 2;
-            const spd = 3 + Math.random() * 7;
-            ps.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2, s: 4 + Math.random() * 5, c: colors[Math.floor(Math.random() * colors.length)], l: 65 + Math.random() * 25 });
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+    }
+
+    // Confetti
+    function triggerConfetti(accentColor, originXRatio = 0.5) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = accentColor ? [accentColor, '#FFFFFF', '#FFE082', '#FF4655', '#38BDF8'] : ['#F5A623', '#FF4655', '#FFE082', '#FFFFFF', '#00E5FF'];
+      const particles = Array.from({ length: 120 }, () => ({
+        x: canvas.width * originXRatio + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 15,
+        vy: Math.random() * -15 - 4,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 16,
+        alpha: 1
+      }));
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vrot; p.alpha -= 0.011;
+          if (p.alpha > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
           }
-        }
-        (function tick() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ps = ps.filter(p => p.l > 0);
-          ps.forEach(p => {
-            p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.l--;
-            ctx.globalAlpha = Math.max(0, p.l / 80); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
-          });
-          if (ps.length) requestAnimationFrame(tick);
-          else ctx.clearRect(0, 0, canvas.width, canvas.height);
-        })();
-      } catch (e) {}
+        });
+        frame++;
+        if (alive && frame < 150) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
     }
 
-    async function syncOfficialSkins() {
-      try {
-        const res = await fetch('https://valorant-api.com/v1/weapons/skins?language=zh-CN');
-        const json = await res.json();
-        if (!json || !Array.isArray(json.data)) return;
-        const fetched = json.data
-          .filter(s => s && s.displayName && s.displayIcon && !/标准|Standard|Random Favorite|从个人最爱中随机选择/i.test(s.displayName))
-          .slice(0, 140)
-          .map((s, idx) => {
-            const tier = assignRichTier(s.displayName, idx);
-            return { uuid: s.uuid, name: s.displayName, weapon: detectWeapon(s.displayName), tier: tier, price: TIERS[tier].price, icon: s.displayIcon };
-          });
-        if (fetched.length >= 60) {
-          allSkins = fetched;
-          refreshDailyShop(false);
-          resetNightMarket(false);
-          if (document.getElementById('view-vault').classList.contains('active')) renderVault();
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      try {
-        renderVaultFilters();
-        renderWish();
-        updateStatsUI();
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
-        refreshDailyShop(false);
-        resetNightMarket(false);
-        syncOfficialSkins();
-      } catch (e) {}
-    });
+    // Init
+    window.onload = function () {
+      allSkins = buildFallbackSkins();
+      document.getElementById('wish-hero-img').src = heroSkin.displayIcon;
+      document.querySelectorAll('.vault-chip').forEach(btn => {
+        btn.addEventListener('click', () => { activeVaultCat = btn.dataset.cat; renderVault(); });
+      });
+      updateRoleUI();
+      updateWishUI();
+      updateStatsUI();
+      refreshDailyShop(true);
+      resetNightMarket(true);
+      renderVault();
+      switchTab('daily');
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      loadOnlineSkins();
+    };
   </script>
 </body>
 </html>
