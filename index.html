@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <title>每日商店 - 无畏契约皮肤模拟</title>
+  <title>每日商店</title>
   <style>
     :root {
       --bg-main: #0b1017;
@@ -16,19 +16,9 @@
       --text-muted: #94a3b8;
       --accent: #ff4655;
       --border-subtle: rgba(148, 163, 184, 0.16);
-      --tier-select: #5a9fe2;
-      --tier-deluxe: #009587;
-      --tier-premium: #f5a623;
-      --tier-ultra: #fad663;
-      --tier-exclusive: #e040fb;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       background: var(--bg-main);
@@ -44,11 +34,10 @@
       margin: 0 auto;
       min-height: 100vh;
       min-height: 100dvh;
-      padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
+      padding: 12px 12px calc(78px + env(safe-area-inset-bottom));
       position: relative;
     }
 
-    /* 顶栏 */
     .topbar {
       display: flex;
       align-items: center;
@@ -57,351 +46,742 @@
       padding: 8px 4px 14px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #ff4655, #d62f3e);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 16px;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(255, 70, 85, 0.35);
     }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
+    .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 
     .agent-switch {
-      display: flex;
-      background: var(--bg-card);
+      display: flex; background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 3px;
-      flex-shrink: 0;
+      border-radius: 999px; padding: 3px; flex-shrink: 0;
     }
-
     .agent-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 11px; font-weight: 600; padding: 5px 10px;
+      border-radius: 999px; cursor: pointer; white-space: nowrap;
     }
+    .agent-btn.active { background: var(--accent); color: #fff; }
 
-    .agent-btn.active {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(255, 70, 85, 0.35);
-    }
-
-    /* 信息条 */
     .info-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
     }
+    .info-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .info-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rate-val { font-size: 15px; font-weight: 800; color: #f5a623; text-align: right; }
 
-    .info-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .info-val {
-      font-size: 16px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .rate-val {
-      font-size: 15px;
-      font-weight: 800;
-      color: #f5a623;
-      text-align: right;
-    }
-
-    /* 视图切换 */
     .view { display: none; }
     .view.active { display: block; }
 
-    /* 每日商店 4 格 */
     .shop-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px; margin-bottom: 14px;
     }
 
     .skin-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
-      position: relative;
-      overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; position: relative; overflow: hidden;
     }
-
     .skin-card:active { transform: scale(0.97); }
-
     .skin-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: radial-gradient(circle at 80% 0%, var(--card-glow, transparent), transparent 65%);
       pointer-events: none;
     }
 
-    .skin-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
+    .skin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .tier-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; background: rgba(255,255,255,0.08);
       border: 1px solid currentColor;
     }
-
-    .weapon-type {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
+    .weapon-type { font-size: 10px; color: var(--text-muted); }
 
     .skin-img-wrap {
-      height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 4px 0 8px;
-      background: rgba(7, 11, 16, 0.55);
-      border-radius: 10px;
-      padding: 6px;
+      height: 76px; display: flex; align-items: center; justify-content: center;
+      margin: 4px 0 8px; background: rgba(7, 11, 16, 0.55);
+      border-radius: 10px; padding: 6px;
     }
-
-    .skin-img-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
+    .skin-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
     .skin-name {
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin-bottom: 4px;
-      min-height: 31px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 12px; font-weight: 700; line-height: 1.3;
+      margin-bottom: 4px; min-height: 31px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
+    .skin-price-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #f5b942; }
+    .discount-tag { background: rgba(255,70,85,0.16); color: #ff6b78; padding: 1px 6px; border-radius: 6px; font-size: 11px; }
 
-    .skin-price-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #f5b942;
-    }
-
-    .discount-tag {
-      background: rgba(255, 70, 85, 0.16);
-      color: #ff6b78;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 11px;
-    }
-
-    /* 按钮 */
     .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, #ff4655, #e03443);
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(255, 70, 85, 0.28);
-      transition: transform 0.12s;
+      width: 100%; border: none; border-radius: 12px; padding: 13px;
+      font-size: 14px; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, #ff4655, #e03443); cursor: pointer;
     }
-    .btn-primary:active { transform: scale(0.98); }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-secondary {
-      width: 100%;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-      background: var(--bg-elevated);
-      cursor: pointer;
+      width: 100%; border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 12px; font-size: 13px; font-weight: 700;
+      color: var(--text-main); background: var(--bg-elevated); cursor: pointer;
     }
-    .btn-secondary:active { transform: scale(0.98); }
 
-    /* 夜市 6 张翻牌（修复：卡背不再全金，改为深蓝战术风） */
+    /* 夜市卡背：低调深蓝战术风（非全金） */
     .nm-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-      perspective: 1000px;
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px; margin-bottom: 14px; perspective: 1000px;
     }
-
     .nm-card {
-      height: 158px;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
+      height: 158px; position: relative; transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer;
     }
-
-    .nm-card.flipped {
-      transform: rotateY(180deg);
-    }
-
+    .nm-card.flipped { transform: rotateY(180deg); }
     .nm-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 14px;
-      overflow: hidden;
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 14px; overflow: hidden;
     }
-
-    /* 低调深蓝战术卡背 */
     .nm-back {
       background: linear-gradient(155deg, #16202e 0%, #0f1722 65%, #0c121b 100%);
-      border: 1px solid rgba(90, 159, 226, 0.28);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(90, 159, 226, 0.3);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     }
-
     .nm-back::after {
-      content: "";
-      position: absolute;
-      inset: 6px;
-      border-radius: 10px;
-      border: 1px dashed rgba(148, 163, 184, 0.16);
-      pointer-events: none;
+      content: ""; position: absolute; inset: 6px; border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.16); pointer-events: none;
     }
-
     .nm-q-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(90, 159, 226, 0.12);
-      border: 1px solid rgba(90, 159, 226, 0.42);
-      color: #7cc0ff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(90, 159, 226, 0.12); border: 1px solid rgba(90, 159, 226, 0.45);
+      color: #7cc0ff; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800;
     }
-
-    .nm-back-tip {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
-    }
-
+    .nm-back-tip { font-size: 11px; color: var(--text-muted); }
     .nm-front {
-      transform: rotateY(180deg);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      transform: rotateY(180deg); background: var(--bg-card);
+      border: 1px solid var(--border-subtle); padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
 
-    /* 皮肤库 */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .stat-lbl {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-num { font-size: 16px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
     .search-input {
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: var(--text-main);
-      font-size: 13px;
-      margin-bottom: 10px;
+      width: 100%; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 10px 12px; color: var(--text-main);
+      font-size: 13px; margin-bottom: 10px; outline: none;
+    }
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border-subtle); background: var(--bg-card);
+      color: var(--text-muted); font-size: 11px; padding: 6px 11px;
+      border-radius: 999px; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .wish-card {
+      background: linear-gradient(160deg, #162130, #101824);
+      border: 1px solid var(--border-subtle); border-radius: 18px;
+      padding: 20px 16px; text-align: center;
+    }
+    .wish-progress-num { font-size: 40px; font-weight: 900; color: #f5b942; margin: 8px 0; }
+    .progress-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #5a9fe2, #f5b942); transition: width 0.25s ease; }
+    .wish-card.maxed { border-color: rgba(245,185,66,0.65); box-shadow: 0 0 28px rgba(245,185,66,0.22); }
+
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+      width: 100%; max-width: 480px; background: rgba(11, 16, 23, 0.96);
+      border-top: 1px solid var(--border-subtle);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; padding: 4px 0; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 17px; }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.82);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 100;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 360px; background: #141e2b;
+      border: 1px solid var(--border-subtle); border-radius: 18px;
+      padding: 18px; position: relative; text-align: center;
+    }
+    .modal-close {
+      position: absolute; right: 12px; top: 10px; border: none;
+      background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer;
+    }
+    .modal-img {
+      height: 120px; background: rgba(0,0,0,0.35); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 10px;
+    }
+    .modal-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .egg-box { border-color: rgba(245,185,66,0.65); box-shadow: 0 0 36px rgba(245,185,66,0.3); }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 95; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app" id="appRoot">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">V</div>
+        <div>
+          <div class="brand-title">每日商店</div>
+          <div class="brand-sub">VALORANT · 皮肤模拟</div>
+        </div>
+      </div>
+      <div class="agent-switch">
+        <button class="agent-btn active" id="btnAgentCwt" onclick="setAgent('cwt')">特工 岑婉婷</button>
+        <button class="agent-btn" id="btnAgentOther" onclick="setAgent('other')">其他特工</button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-shop">
+      <div class="info-bar">
+        <div>
+          <div class="info-label">距离下次刷新</div>
+          <div class="info-val" id="countdown">--:--:--</div>
+        </div>
+        <div>
+          <div class="info-label" style="text-align:right">当前逆命AK爆率</div>
+          <div class="rate-val" id="shopRateText">3.5%</div>
+        </div>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <button class="btn-primary" onclick="refreshDailyShop(true)">刷新明日商店</button>
+    </section>
+
+    <section class="view" id="view-nm">
+      <div class="info-bar">
+        <div>
+          <div class="info-label">夜市翻牌模拟器</div>
+          <div style="font-size:12px;color:#cbd5e1;">6 张神秘卡牌 · -10% ~ -49% 随机折扣</div>
+        </div>
+        <div>
+          <div class="info-label" style="text-align:right">夜市逆命AK</div>
+          <div class="rate-val" id="nmRateText">6.0%</div>
+        </div>
+      </div>
+      <div class="nm-grid" id="nmGrid"></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="flipAllNmCards()">全部翻开</button>
+        <button class="btn-primary" onclick="resetNightMarket(true)">重开新一轮夜市</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-vault">
+      <div class="stats-bar">
+        <div class="stat-box"><div class="stat-num" id="statRefresh">0</div><div class="stat-lbl">累计刷新</div></div>
+        <div class="stat-box"><div class="stat-num" id="statOwned">0</div><div class="stat-lbl">已入库</div></div>
+        <div class="stat-box"><div class="stat-num" id="statSpent">0</div><div class="stat-lbl">模拟消耗 VP</div></div>
+      </div>
+      <input class="search-input" id="vaultSearch" placeholder="搜索皮肤名称或武器（如：逆命、狂徒、神罚）" oninput="renderVault()" />
+      <div class="filter-row" id="vaultFilters"></div>
+      <div class="shop-grid" id="vaultGrid"></div>
+      <button class="btn-secondary" style="margin-top:8px" onclick="resetStats()">重置已入库与战绩</button>
+    </section>
+
+    <section class="view" id="view-wish">
+      <div class="wish-card" id="wishCard">
+        <div style="font-size:13px;color:var(--text-muted)">欧气许愿池（满 100 次）</div>
+        <div class="wish-progress-num"><span id="wishCount">0</span>%</div>
+        <div style="font-size:12px;color:#cbd5e1;" id="wishHint">每次祈愿 +1%，微幅提升逆命中队爆率</div>
+        <div class="progress-track"><div class="progress-fill" id="wishFill"></div></div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="resetWish()">重置进度</button>
+          <button class="btn-primary" onclick="addWish()">积攒欧气 +1%</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="shop" onclick="switchTab('shop')"><span class="ico">🛒</span><span>每日商店</span></button>
+    <button class="nav-btn" data-tab="nm" onclick="switchTab('nm')"><span class="ico">🃏</span><span>夜市翻牌</span></button>
+    <button class="nav-btn" data-tab="vault" onclick="switchTab('vault')"><span class="ico">📦</span><span>皮肤库</span></button>
+    <button class="nav-btn" data-tab="wish" onclick="switchTab('wish')"><span class="ico">✨</span><span>许愿池</span></button>
+  </nav>
+
+  <div class="modal-mask" id="skinModal" onclick="closeModalOnBg(event, 'skinModal')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('skinModal')">×</button>
+      <div style="font-size:11px;color:var(--text-muted)" id="modalTierWeapon"></div>
+      <div style="font-size:16px;font-weight:800;margin-top:4px" id="modalName"></div>
+      <div class="modal-img"><img id="modalImg" src="" alt="" /></div>
+      <div style="font-size:16px;font-weight:800;color:#f5b942;margin-bottom:14px" id="modalPrice"></div>
+      <button class="btn-primary" id="modalBuyBtn" onclick="buyModalSkin()">模拟入库</button>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="eggModal" onclick="closeModalOnBg(event, 'eggModal')">
+    <div class="modal-box egg-box">
+      <button class="modal-close" onclick="closeModal('eggModal')">×</button>
+      <div style="font-size:34px;margin-bottom:6px" id="eggIcon">🎉</div>
+      <div style="font-size:18px;font-weight:900;color:#f5b942;margin-bottom:8px" id="eggTitle">彩蛋触发</div>
+      <div style="font-size:13px;color:#e2e8f0;line-height:1.5;margin-bottom:16px" id="eggDesc"></div>
+      <button class="btn-primary" onclick="closeModal('eggModal')">收下欧气</button>
+    </div>
+  </div>
+
+  <script>
+    function safeGet(k, def) {
+      try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; }
+    }
+    function safeSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function safeDel(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+
+    const TIERS = {
+      select:    { name: '精选', color: '#5a9fe2', price: 875,  glow: 'rgba(90,159,226,0.22)' },
+      deluxe:    { name: '豪华', color: '#009587', price: 1275, glow: 'rgba(0,149,135,0.22)' },
+      premium:   { name: '尊爵', color: '#f5a623', price: 1775, glow: 'rgba(245,166,35,0.24)' },
+      ultra:     { name: '终极', color: '#fad663', price: 2175, glow: 'rgba(250,214,99,0.24)' },
+      exclusive: { name: '限定', color: '#e040fb', price: 2475, glow: 'rgba(224,64,251,0.22)' }
+    };
+    const WEAPON_FILTERS = ['全部', '已入库', '狂徒', '幻影', '冥驹', '正义', '鬼魅', '近战', '其他'];
+    const HERO_ID = 'hero-kuronami-vandal';
+    const FAVORITE_EGG_ID = 'egg-random-favorite';
+
+    function makeSvg(name, color) {
+      const safe = String(name || '皮肤').replace(/[<>&"']/g, '').slice(0, 10);
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="100" viewBox="0 0 260 100">' +
+        '<rect width="260" height="100" rx="10" fill="#0d141d"/>' +
+        '<path d="M40 56 L195 56 L210 42 L222 42 L222 50 L205 64 L120 64 L112 78 L96 78 L104 64 L40 64 Z" fill="' + color + '" fill-opacity="0.28" stroke="' + color + '" stroke-opacity="0.65" stroke-width="1.5"/>' +
+        '<text x="130" y="34" fill="#e2e8f0" font-size="13" font-family="sans-serif" font-weight="bold" text-anchor="middle">' + safe + '</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const BASE_SKINS = [
+      { uuid: HERO_ID, name: '逆命中队 狂徒', weapon: '狂徒', tier: 'ultra', price: 2375, icon: '' },
+      { uuid: 'sk-reaver-vandal', name: '神罚 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-reaver-op', name: '神罚 冥驹', weapon: '冥驹', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-reaver-sheriff', name: '神罚 正义', weapon: '正义', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-reaver-ghost', name: '神罚 鬼魅', weapon: '鬼魅', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-reaver-knife', name: '神罚 匕首', weapon: '近战', tier: 'premium', price: 3550, icon: '' },
+      { uuid: 'sk-reaver-phantom', name: '神罚 幻影', weapon: '幻影', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-prime-vandal', name: '紫阙金琅 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-elder-vandal', name: '至尊龙炎 狂徒', weapon: '狂徒', tier: 'ultra', price: 2475, icon: '' },
+      { uuid: 'sk-chaos-vandal', name: '混沌序曲 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
+      { uuid: 'sk-gaia-vandal', name: '盖亚的复仇 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-oni-phantom', name: '鬼魅 幻影', weapon: '幻影', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-champ-phantom', name: '2022冠军 幻影', weapon: '幻影', tier: 'exclusive', price: 2675, icon: '' },
+      { uuid: 'sk-spec-phantom', name: '781-A协议 幻影', weapon: '幻影', tier: 'ultra', price: 2675, icon: '' },
+      { uuid: 'sk-ion-op', name: '离子 冥驹', weapon: '冥驹', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-neptune-vandal', name: '海洋之星 狂徒', weapon: '狂徒', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-araxys-vandal', name: '奇点 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
+      { uuid: 'sk-sent-vandal', name: '光明哨兵 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
+      { uuid: 'sk-sakura-vandal', name: '樱花 狂徒', weapon: '狂徒', tier: 'deluxe', price: 1275, icon: '' },
+      { uuid: 'sk-smite-knife', name: '雷击 短剑', weapon: '近战', tier: 'select', price: 1750, icon: '' },
+      { uuid: 'sk-rgx-blade', name: 'RGX 11z Pro 直刀', weapon: '近战', tier: 'exclusive', price: 4350, icon: '' },
+      { uuid: 'sk-kuronami-knife', name: '逆命中队 双刃', weapon: '近战', tier: 'exclusive', price: 5350, icon: '' },
+      { uuid: 'sk-sing-sheriff', name: '奇点 正义', weapon: '正义', tier: 'exclusive', price: 2175, icon: '' },
+      { uuid: 'sk-neo-sheriff', name: '西部未来 正义', weapon: '正义', tier: 'exclusive', price: 2175, icon: '' },
+      { uuid: 'sk-sover-ghost', name: '弃王遗思 鬼魅', weapon: '鬼魅', tier: 'premium', price: 1775, icon: '' },
+      { uuid: 'sk-glitch-vandal', name: '电幻普普 狂徒', weapon: '狂徒', tier: 'exclusive', price: 2175, icon: '' },
+      { uuid: 'sk-aval-vandal', name: '雪崩 狂徒', weapon: '狂徒', tier: 'deluxe', price: 1275, icon: '' },
+      { uuid: 'sk-rush-phantom', name: '冲刺 幻影', weapon: '幻影', tier: 'select', price: 875, icon: '' },
+      { uuid: 'sk-prism-op', name: '棱镜 冥驹', weapon: '冥驹', tier: 'deluxe', price: 1275, icon: '' }
+    ];
+
+    let allSkins = BASE_SKINS.slice();
+    let currentAgent = 'cwt';
+    let wishCount = Number(safeGet('val_wish_count', '0')) || 0;
+    let refreshCount = Number(safeGet('val_refresh_count', '0')) || 0;
+    let spentVP = Number(safeGet('val_spent_vp', '0')) || 0;
+    let ownedIds = new Set();
+    try {
+      const arr = JSON.parse(safeGet('val_owned_ids', '[]'));
+      if (Array.isArray(arr)) ownedIds = new Set(arr);
+    } catch (e) {}
+    let eggTriggered = safeGet('val_egg_triggered', '0') === '1';
+    let activeVaultFilter = '全部';
+    let shopItems = [];
+    let nmItems = [];
+    let modalSkin = null;
+
+    function detectWeapon(name) {
+      if (/狂徒|Vandal/i.test(name)) return '狂徒';
+      if (/幻影|Phantom/i.test(name)) return '幻影';
+      if (/冥驹|Operator/i.test(name)) return '冥驹';
+      if (/正义|Sheriff/i.test(name)) return '正义';
+      if (/鬼魅|Ghost/i.test(name)) return '鬼魅';
+      if (/匕首|直刀|双刃|蝴蝶|爪|刃|刀|Melee|Knife/i.test(name)) return '近战';
+      return '其他';
+    }
+
+    function assignRichTier(name, idx) {
+      if (/逆命|Kuronami|冠军|Champion|混沌|电幻|奇点|光明哨兵/i.test(name)) return 'exclusive';
+      if (/龙炎|协议|RGX/i.test(name)) return 'ultra';
+      if (/神罚|紫阙|盖亚|鬼魅|离子|海洋|弃王/i.test(name)) return 'premium';
+      const r = idx % 10;
+      if (r < 3) return 'select';
+      if (r < 6) return 'deluxe';
+      if (r < 8) return 'premium';
+      if (r === 8) return 'ultra';
+      return 'exclusive';
+    }
+
+    function getSkinImg(skin) {
+      const t = TIERS[skin.tier] || TIERS.deluxe;
+      return skin.icon || makeSvg(skin.name, t.color);
+    }
+
+    function handleImgErr(img, name, color) {
+      img.onerror = null;
+      img.src = makeSvg(name, color);
+    }
+
+    function getShopHeroRate() { return currentAgent === 'cwt' ? 0.035 + (wishCount / 100) * 0.04 : 0.01; }
+    function getNmHeroRate() { return currentAgent === 'cwt' ? 0.06 + (wishCount / 100) * 0.05 : 0.015; }
+    function updateRateUI() {
+      document.getElementById('shopRateText').textContent = (getShopHeroRate() * 100).toFixed(1) + '%';
+      document.getElementById('nmRateText').textContent = (getNmHeroRate() * 100).toFixed(1) + '%';
+    }
+
+    function setAgent(a) {
+      currentAgent = a;
+      document.getElementById('btnAgentCwt').classList.toggle('active', a === 'cwt');
+      document.getElementById('btnAgentOther').classList.toggle('active', a === 'other');
+      updateRateUI();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelector('.nav-btn[data-tab="' + tab + '"]').classList.add('active');
+      if (tab === 'vault') renderVault();
+    }
+
+    function refreshDailyShop(isManual) {
+      if (isManual) {
+        refreshCount++;
+        safeSet('val_refresh_count', String(refreshCount));
+        updateStatsUI();
+      }
+      const pool = allSkins.filter(s => s.uuid !== FAVORITE_EGG_ID);
+      const hero = allSkins.find(s => /逆命中队.*狂徒/.test(s.name)) || BASE_SKINS[0];
+      const picks = [];
+      const roll = Math.random();
+      const favRate = eggTriggered ? 0.015 : 0.08;
+      const vandalRate = eggTriggered ? 0.025 : 0.2;
+
+      if (isManual && roll < favRate) {
+        picks.push({ uuid: FAVORITE_EGG_ID, name: '从个人最爱中随机选择', weapon: '彩蛋', tier: 'exclusive', price: 0, icon: '' });
+        triggerEgg('🎲', '天命随机局', '触发隐藏神秘条目【从个人最爱中随机选择】！');
+      } else if (isManual && roll < favRate + vandalRate) {
+        pool.filter(s => s.weapon === '狂徒').sort(() => Math.random() - 0.5).slice(0, 4).forEach(s => picks.push(s));
+        triggerEgg('🔥', '四把狂徒局！', '今日商店 4 格清一色全是狂徒！');
+      }
+
+      if (picks.length < 4 && Math.random() < getShopHeroRate() && !picks.some(p => p.uuid === hero.uuid)) {
+        picks.push(hero);
+        if (isManual) triggerEgg('✨', '逆命中队 狂徒', '金光闪耀！逆命中队 狂徒出现在今天的商店里了！');
+      }
+
+      pool.slice().sort(() => Math.random() - 0.5).forEach(s => {
+        if (picks.length < 4 && !picks.some(p => p.uuid === s.uuid)) picks.push(s);
+      });
+      shopItems = picks.slice(0, 4);
+      renderDailyShop();
+    }
+
+    function renderDailyShop() {
+      document.getElementById('shopGrid').innerHTML = shopItems.map(s => {
+        const t = TIERS[s.tier] || TIERS.deluxe;
+        return '<div class="skin-card" style="border-color:' + t.color + '66;--card-glow:' + t.glow + '" onclick="openSkinModal(\'' + s.uuid + '\',' + s.price + ')">' +
+          '<div class="skin-top"><span class="tier-badge" style="color:' + t.color + '">' + t.name + '</span><span class="weapon-type">' + s.weapon + '</span></div>' +
+          '<div class="skin-img-wrap"><img src="' + getSkinImg(s) + '" alt="' + s.name + '" onerror="handleImgErr(this,\'' + s.name.replace(/'/g, '') + '\',\'' + t.color + '\')" /></div>' +
+          '<div class="skin-name">' + s.name + '</div>' +
+          '<div class="skin-price-row"><span>' + (s.price > 0 ? s.price + ' VP' : '神秘彩蛋') + '</span></div></div>';
+      }).join('');
+    }
+
+    function resetNightMarket(isManual) {
+      if (isManual) {
+        refreshCount++;
+        safeSet('val_refresh_count', String(refreshCount));
+        updateStatsUI();
+      }
+      const pool = allSkins.filter(s => s.uuid !== FAVORITE_EGG_ID);
+      const hero = allSkins.find(s => /逆命中队.*狂徒/.test(s.name)) || BASE_SKINS[0];
+      let picks = [];
+      let eggType = '';
+      const r = Math.random();
+      if (isManual) {
+        if (!eggTriggered) {
+          if (r < 0.15) eggType = 'reaver';
+          else if (r < 0.26) eggType = 'gold';
+          else if (r < 0.38) eggType = 'discount';
+        } else {
+          if (r < 0.025) eggType = 'reaver';
+          else if (r < 0.043) eggType = 'gold';
+          else if (r < 0.068) eggType = 'discount';
+        }
+      }
+
+      if (eggType === 'reaver') {
+        const reavers = pool.filter(s => /神罚|Reaver/i.test(s.name));
+        picks = reavers.slice(0, 6);
+        while (picks.length < 6) {
+          const base = reavers[picks.length % Math.max(1, reavers.length)] || pool[picks.length];
+          picks.push(Object.assign({}, base, { uuid: base.uuid + '-dup-' + picks.length }));
+        }
+        triggerEgg('🟣', '彩蛋：神罚降临', '本轮夜市 6 张卡牌全部为【神罚系列】！');
+      } else if (eggType === 'gold') {
+        picks = pool.filter(s => s.tier === 'ultra' || s.tier === 'exclusive' || s.tier === 'premium').sort(() => Math.random() - 0.5).slice(0, 6);
+        triggerEgg('👑', '彩蛋：全金尊爵局', '本轮夜市 6 张牌全部为高阶品质！');
+      } else {
+        if (Math.random() < getNmHeroRate()) picks.push(hero);
+        pool.slice().sort(() => Math.random() - 0.5).forEach(s => {
+          if (picks.length < 6 && !picks.some(p => p.uuid === s.uuid)) picks.push(s);
+        });
+        if (eggType === 'discount') triggerEgg('💸', '彩蛋：骨折大甩卖', '本轮夜市全部 -40% ~ -49% 史低折扣！');
+      }
+
+      nmItems = picks.slice(0, 6).map(s => {
+        const discount = eggType === 'discount' ? 40 + Math.floor(Math.random() * 10) : 10 + Math.floor(Math.random() * 40);
+        const salePrice = Math.max(400, Math.round((s.price || 1775) * (100 - discount) / 100));
+        return Object.assign({}, s, { discount, salePrice, flipped: false });
+      });
+      renderNightMarket();
+    }
+
+    function renderNightMarket() {
+      document.getElementById('nmGrid').innerHTML = nmItems.map((s, idx) => {
+        const t = TIERS[s.tier] || TIERS.deluxe;
+        return '<div class="nm-card ' + (s.flipped ? 'flipped' : '') + '" id="nm-card-' + idx + '" onclick="onNmCardClick(' + idx + ')">' +
+          '<div class="nm-face nm-back"><div class="nm-q-circle">?</div><div class="nm-back-tip">点击翻开</div></div>' +
+          '<div class="nm-face nm-front" style="border-color:' + t.color + '88">' +
+            '<div class="skin-top" style="margin-bottom:4px"><span class="tier-badge" style="color:' + t.color + '">' + t.name + '</span><span class="discount-tag">-' + s.discount + '%</span></div>' +
+            '<div class="skin-img-wrap" style="height:64px;margin:2px 0 6px"><img src="' + getSkinImg(s) + '" alt="' + s.name + '" onerror="handleImgErr(this,\'' + s.name.replace(/'/g, '') + '\',\'' + t.color + '\')" /></div>' +
+            '<div class="skin-name" style="min-height:28px;font-size:11px">' + s.name + '</div>' +
+            '<div class="skin-price-row"><span>' + s.salePrice + ' VP</span><span style="font-size:10px;color:#64748b;text-decoration:line-through">' + s.price + '</span></div>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function onNmCardClick(idx) {
+      const item = nmItems[idx];
+      if (!item.flipped) {
+        item.flipped = true;
+        const el = document.getElementById('nm-card-' + idx);
+        if (el) el.classList.add('flipped');
+        if (/逆命中队.*狂徒/.test(item.name)) {
+          triggerEgg('✨', '夜市翻出逆命 AK！', '以 -' + item.discount + '% 的好价（' + item.salePrice + ' VP）刷出了逆命中队 狂徒！');
+        }
+      } else {
+        openSkinModal(item.uuid, item.salePrice, item);
+      }
+    }
+
+    function flipAllNmCards() {
+      let found = null;
+      nmItems.forEach((item, idx) => {
+        if (!item.flipped) {
+          item.flipped = true;
+          const el = document.getElementById('nm-card-' + idx);
+          if (el) el.classList.add('flipped');
+          if (/逆命中队.*狂徒/.test(item.name)) found = item;
+        }
+      });
+      if (found) triggerEgg('✨', '夜市翻出逆命 AK！', '以 -' + found.discount + '% 的好价（' + found.salePrice + ' VP）翻出了逆命中队 狂徒！');
+    }
+
+    function renderVaultFilters() {
+      document.getElementById('vaultFilters').innerHTML = WEAPON_FILTERS.map(f =>
+        '<button class="chip ' + (activeVaultFilter === f ? 'active' : '') + '" onclick="setVaultFilter(\'' + f + '\')">' + f + '</button>'
+      ).join('');
+    }
+    function setVaultFilter(f) { activeVaultFilter = f; renderVaultFilters(); renderVault(); }
+
+    function renderVault() {
+      updateStatsUI();
+      const q = (document.getElementById('vaultSearch').value || '').trim().toLowerCase();
+      const list = allSkins.filter(s => {
+        if (s.uuid === FAVORITE_EGG_ID) return false;
+        if (activeVaultFilter === '已入库' && !ownedIds.has(s.uuid)) return false;
+        if (activeVaultFilter !== '全部' && activeVaultFilter !== '已入库' && s.weapon !== activeVaultFilter) return false;
+        if (q && !(s.name.toLowerCase().includes(q) || s.weapon.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const grid = document.getElementById('vaultGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:30px 0;font-size:13px;">没有找到符合条件的皮肤</div>';
+        return;
+      }
+      grid.innerHTML = list.slice(0, 120).map(s => {
+        const t = TIERS[s.tier] || TIERS.deluxe;
+        const owned = ownedIds.has(s.uuid);
+        return '<div class="skin-card" style="border-color:' + t.color + '55" onclick="openSkinModal(\'' + s.uuid + '\',' + s.price + ')">' +
+          '<div class="skin-top"><span class="tier-badge" style="color:' + t.color + '">' + t.name + '</span><span class="weapon-type">' + (owned ? '✓ 已入库' : s.weapon) + '</span></div>' +
+          '<div class="skin-img-wrap"><img src="' + getSkinImg(s) + '" alt="' + s.name + '" onerror="handleImgErr(this,\'' + s.name.replace(/'/g, '') + '\',\'' + t.color + '\')" /></div>' +
+          '<div class="skin-name">' + s.name + '</div><div class="skin-price-row"><span>' + s.price + ' VP</span></div></div>';
+      }).join('');
+    }
+
+    function updateStatsUI() {
+      document.getElementById('statRefresh').textContent = refreshCount;
+      document.getElementById('statOwned').textContent = ownedIds.size;
+      document.getElementById('statSpent').textContent = spentVP;
+    }
+
+    function resetStats() {
+      ownedIds.clear(); refreshCount = 0; spentVP = 0;
+      safeDel('val_owned_ids'); safeDel('val_refresh_count'); safeDel('val_spent_vp');
+      renderVault();
+    }
+
+    function renderWish() {
+      document.getElementById('wishCount').textContent = wishCount;
+      document.getElementById('wishFill').style.width = Math.min(100, wishCount) + '%';
+      document.getElementById('wishCard').classList.toggle('maxed', wishCount >= 100);
+      document.getElementById('wishHint').textContent = wishCount >= 100 ? '欧气已满 100%！当前处于逆命爆率最高加成状态' : '每次祈愿 +1%，微幅提升逆命中队爆率';
+      updateRateUI();
+    }
+    function addWish() {
+      if (wishCount < 100) {
+        wishCount++; safeSet('val_wish_count', String(wishCount)); renderWish();
+        if (wishCount === 100) launchConfetti(3);
+      }
+    }
+    function resetWish() { wishCount = 0; safeSet('val_wish_count', '0'); renderWish(); }
+
+    function openSkinModal(uuid, price, overrideObj) {
+      const skin = overrideObj || allSkins.find(s => s.uuid === uuid) || shopItems.find(s => s.uuid === uuid);
+      if (!skin) return;
+      modalSkin = Object.assign({}, skin, { activePrice: price != null ? price : skin.price });
+      const t = TIERS[skin.tier] || TIERS.deluxe;
+      document.getElementById('modalTierWeapon').textContent = t.name + ' · ' + skin.weapon;
+      document.getElementById('modalName').textContent = skin.name;
+      const img = document.getElementById('modalImg');
+      img.src = getSkinImg(skin);
+      img.onerror = function() { handleImgErr(img, skin.name, t.color); };
+      document.getElementById('modalPrice').textContent = modalSkin.activePrice > 0 ? modalSkin.activePrice + ' VP' : '神秘彩蛋';
+      const btn = document.getElementById('modalBuyBtn');
+      if (ownedIds.has(skin.uuid)) { btn.textContent = '已入库'; btn.disabled = true; btn.style.opacity = '0.6'; }
+      else { btn.textContent = '模拟入库'; btn.disabled = false; btn.style.opacity = '1'; }
+      document.getElementById('skinModal').classList.add('show');
+    }
+
+    function buyModalSkin() {
+      if (!modalSkin || ownedIds.has(modalSkin.uuid)) return;
+      ownedIds.add(modalSkin.uuid);
+      spentVP += Number(modalSkin.activePrice || 0);
+      safeSet('val_owned_ids', JSON.stringify(Array.from(ownedIds)));
+      safeSet('val_spent_vp', String(spentVP));
+      closeModal('skinModal'); updateStatsUI(); launchConfetti(1);
+    }
+
+    function triggerEgg(icon, title, desc) {
+      eggTriggered = true; safeSet('val_egg_triggered', '1');
+      document.getElementById('eggIcon').textContent = icon;
+      document.getElementById('eggTitle').textContent = title;
+      document.getElementById('eggDesc').textContent = desc;
+      document.getElementById('eggModal').classList.add('show');
+      launchConfetti(3);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(8, 0, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+      const diff = Math.max(0, Math.floor((target - now) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      document.getElementById('countdown').textContent = h + ':' + m + ':' + s;
+    }
+
+    function launchConfetti(waves) {
+      try {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const colors = ['#ff4655', '#f5b942', '#5a9fe2', '#00e5c8', '#e040fb', '#ffffff'];
+        let ps = [];
+        for (let w = 0; w < (waves || 2); w++) {
+          const cx = canvas.width * (w === 0 ? 0.5 : 0.2 + Math.random() * 0.6);
+          const cy = canvas.height * 0.35;
+          for (let i = 0; i < 32; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 3 + Math.random() * 7;
+            ps.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2, s: 4 + Math.random() * 5, c: colors[Math.floor(Math.random() * colors.length)], l: 65 + Math.random() * 25 });
+          }
+        }
+        (function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ps = ps.filter(p => p.l > 0);
+          ps.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.l--;
+            ctx.globalAlpha = Math.max(0, p.l / 80); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+          });
+          if (ps.length) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        })();
+      } catch (e) {}
+    }
+
+    async function syncOfficialSkins() {
+      try {
+        const res = await fetch('https://valorant-api.com/v1/weapons/skins?language=zh-CN');
+        const json = await res.json();
+        if (!json || !Array.isArray(json.data)) return;
+        const fetched = json.data
+          .filter(s => s && s.displayName && s.displayIcon && !/标准|Standard|Random Favorite|从个人最爱中随机选择/i.test(s.displayName))
+          .slice(0, 140)
+          .map((s, idx) => {
+            const tier = assignRichTier(s.displayName, idx);
+            return { uuid: s.uuid, name: s.displayName, weapon: detectWeapon(s.displayName), tier: tier, price: TIERS[tier].price, icon: s.displayIcon };
+          });
+        if (fetched.length >= 60) {
+          allSkins = fetched;
+          refreshDailyShop(false);
+          resetNightMarket(false);
+          if (document.getElementById('view-vault').classList.contains('active')) renderVault();
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        renderVaultFilters();
+        renderWish();
+        updateStatsUI();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        refreshDailyShop(false);
+        resetNightMarket(false);
+        syncOfficialSkins();
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
